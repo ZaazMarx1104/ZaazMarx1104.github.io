@@ -53,6 +53,7 @@
   font-family: var(--body);
   line-height: 1.65;
   color-scheme: light dark;
+  overflow-y: scroll; /* Keep the sky aligned even on pages shorter than the viewport. */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -464,12 +465,23 @@ main:focus { outline: none; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: clamp(40rem, 100svh, 54rem);
+  min-height: clamp(45rem, 100svh, 54rem);
   padding-block: var(--nav-space) 5rem;
 }
 .hero > .wrap { width: 100%; }
-@media (width > 60rem) {
-  .hero { padding-block: calc(var(--nav-space) + 1rem) 6.5rem; }
+@media (max-width: 60rem) {
+  /* Reserve the same space beneath the sun for a short title or the full intro. */
+  .hero > .wrap {
+    min-height: clamp(27rem, 54vw, 30rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+  .page-panel {
+    justify-self: center;
+    align-self: start;
+    margin-top: clamp(1rem, 6svh, 4rem);
+  }
 }
 
 .hero-panel {
@@ -722,10 +734,20 @@ main:focus { outline: none; }
 }
 
 /* ------------------------------------------------------------ page headers */
-.page-hero { padding-block: var(--nav-space) 5rem; }
-@media (width > 60rem) {
-  .page-hero { padding-block: calc(var(--nav-space) + 2rem) 6.5rem; }
+.scroll-link {
+  position: absolute;
+  bottom: 0.5rem;
+  left: max(0.75rem, (100% - var(--max)) / 2 + 1.25rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--cream);
+  border: 1px solid rgb(255 236 210 / 0.4);
+  border-radius: 50%;
 }
+.scroll-link:hover, .scroll-link:focus-visible { color: var(--honey); border-color: currentColor; }
+.scroll-link:focus-visible { outline-color: var(--honey); }
 
 .page-panel {
   display: flex;

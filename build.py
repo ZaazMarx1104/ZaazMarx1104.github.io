@@ -331,17 +331,27 @@ def contact_page(site: dict, prefix: str) -> str:
 # ---------------------------------------------------------------- menu pages
 
 
-def section_page(heading: str, content: str) -> str:
-    return f"""<header class="page-hero sky">
+def page_header(heading: str, *, crumbs: str = "", badge: str = "") -> str:
+    return f"""<header class="hero sky">
   {sky_art()}
   <div class="wrap">
     <div class="glass page-panel">
+      {crumbs}
       <h1 id="page-title">{heading}</h1>
+      {badge}
     </div>
   </div>
+  <a class="scroll-link" href="#content" aria-label="Scroll to content">
+    <svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges">
+      <path fill="currentColor" d="M4 0h1v7h1V6h1V5h1V4h1v1H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V4h1v1h1v1h1v1h1z"/>
+    </svg>
+  </a>
   {sky_note()}
-</header>
-<div class="wrap page-content">{content}</div>"""
+</header>"""
+
+
+def section_page(heading: str, content: str) -> str:
+    return f'{page_header(heading)}<div id="content" class="wrap page-content">{content}</div>'
 
 
 def snapshot(p: dict, prefix: str) -> str:
@@ -666,22 +676,13 @@ def render_case_study(site: dict, data: dict, index: int, menu: dict[str, MenuPa
         for i, (sid, title) in enumerate(SECTIONS)
     )
 
+    crumbs = f"""<nav aria-label="Breadcrumb" class="crumbs"><ol>
+      <li><a href="{prefix}work/">{e(menu["work"].label)}</a></li>
+      <li><span>{e(section_title)}</span></li>
+    </ol></nav>"""
     body = f"""<div class="case">
-  <header class="page-hero sky">
-    {sky_art()}
-    <div class="wrap">
-      <div class="glass page-panel">
-        <nav aria-label="Breadcrumb" class="crumbs"><ol>
-          <li><a href="{prefix}work/">{e(menu["work"].label)}</a></li>
-          <li><span>{e(section_title)}</span></li>
-        </ol></nav>
-        <h1>{e(p["title"])}</h1>
-        {badge}
-      </div>
-    </div>
-    {sky_note()}
-  </header>
-  <div class="case-head wrap">
+  {page_header(e(p["title"]), crumbs=crumbs, badge=badge)}
+  <div id="content" class="case-head wrap">
     <p class="lead">{e(p["summary"])}</p>
     {at_a_glance(p)}
   </div>
