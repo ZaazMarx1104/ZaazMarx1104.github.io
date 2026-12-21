@@ -275,6 +275,59 @@ LEAF = (
 )
 
 
+def _city() -> str:
+    """Two distant blocks of towers, drawn on the same grid as the pines."""
+    rng = random.Random(1104)
+    towers, lights = [], []
+    x = 286
+    while x < 1460:
+        width = rng.randrange(12, 31, 3)
+        peak = max(0, 1 - abs(x - 630) / 270, 1 - abs(x - 1120) / 145)
+        height = int((24 + rng.random() * 98) * peak)
+        if height > 6:
+            y = 572 - height
+            towers.append(f"M{x} 572v-{height}h{width}v{height}z")
+            if height > 75:
+                towers.append(f"M{x+4} {y}v-8h{width-8}v8zM{x+8} {y-8}v-16h2v16z")
+            for row in range(y+5, 570, 8):
+                for col in range(x+3, x+width-2, 6):
+                    if rng.random() < .23:
+                        lights.append(f"M{col} {row}h3v2h-3z")
+        x += width + rng.choice([0, 2, 5])
+    return (f'<path class="towers" d="{"".join(towers)}"/>'
+            f'<path class="city-lights" d="{"".join(lights)}"/>')
+
+
+def _road() -> str:
+    # Widen each strip toward the viewer, following the bend past the house.
+    paving, markings = [], []
+    for i in range(54):
+        t = i / 53
+        x = 946 - round(94 * math.sin(t * math.pi * 2) + 170 * t)
+        width = 12 + round(84 * t)
+        y = 606 + i * 4
+        paving.append(f"M{x-width//2} {y}h{width}v4h-{width}z")
+        if i in (3, 7, 12, 18, 19, 25, 26, 33, 34, 35, 43, 44, 45, 46):
+            markings.append(f"M{x} {y}h{2+int(4*t)}v4h-{2+int(4*t)}z")
+    return (f'<path class="lane" d="{"".join(paving)}"/>'
+            f'<path fill="#f4bd7c" opacity=".54" d="{"".join(markings)}"/>')
+
+
+COTTAGE = """
+<g transform="translate(892 536)">
+  <path fill="#221b2b" d="M-5 70h119v5H-5zM79 6h10v29H79z"/>
+  <path class="siding" d="M4 34h97v36H4z"/>
+  <path fill="#251b29" d="M-3 36v-6h6v-6h6v-6h6v-6h73v6h6v6h6v6h6v6z"/>
+  <path fill="#a0614f" d="M15 12h73v3H15zM4 36h97v3H4z"/>
+  <path fill="#513043" d="M29 70V28h6v-6h6v-6h6v-6h12v6h6v6h6v6h6v42z"/>
+  <path fill="#211928" d="M23 34v-6h6v-6h6v-6h6v-6h6V4h12v6h6v6h6v6h6v6h6v6H71v-6h-6v-6h-6v-6H47v6h-6v6h-6v6z"/>
+  <path fill="#221a27" d="M44 70V46h18v24zM36 43h34v4H36zM10 44h14v17H10zM82 44h14v17H82z"/>
+  <path class="windows" d="M12 46h4v12h-4zm6 0h4v12h-4zM84 46h4v12h-4zm6 0h4v12h-4zM48 26h10v9H48zM49 50h8v9h-8zM66 50h4v5h-4z"/>
+  <path fill="#9c7060" d="M41 68h24v3H41zM37 72h32v3H37z"/>
+</g>
+"""
+
+
 def sky_art() -> str:
     """Everything behind the hero's glass panel. All decorative."""
     layer = (
@@ -297,7 +350,8 @@ def sky_art() -> str:
         f'<path class="hill-near" d="{_hill(730, 26, 0.005, 4.0)}"/>'
         "</svg>"
     )
-    trees = f'<svg class="trees" {layer}><path d="{_trees()}"/></svg>'
+    trees = (f'<svg class="trees" {layer}><g class="neighborhood">{_city()}{_road()}</g>'
+             f'<path d="{_trees()}"/><g class="neighborhood">{COTTAGE}</g></svg>')
     grain = (
         '<svg class="sky-grain" aria-hidden="true" focusable="false"><filter id="grain">'
         '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter>'
@@ -523,17 +577,62 @@ def menu_pages(site: dict, data: dict) -> dict[str, MenuPage]:
     return menu
 
 
+# Pixel-art foreground in the same local coordinates as the screen.
+DRIVE_IN = """
+<svg class="parking-lot" viewBox="0 0 200 61" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="parked-car">
+      <!-- Three-quarter rear view. The nose points up the aisle to the left. -->
+      <path fill="#100e1c" d="M0 9h3V7h4V5h3V3h4V1h19v2h3v3h3v3h3v8h-3v3h-6v-2H19v2h-6v-3H4v-2H0z"/>
+      <path fill="currentColor" d="M1 10h5V8h4V5h4V2h18v2h3v3h3v3h3v6H15v-2H1z"/>
+      <path fill="#141424" d="M9 9l5-5 3 5zm9-5h14l5 5H21zM4 12h5v5H4zM13 15h6v4h-6z"/>
+      <path fill="#875774" d="M20 4h12v1H20zM22 5h5v1h-5z"/>
+      <path fill="#eab087" d="M14 1h18v1H14zM19 10h21v1H19zM2 10h5v1H2z"/>
+      <path fill="#100f20" d="M16 15h25v2H16zM24 12h10v2H24z"/>
+      <path fill="#9c7880" d="M17 16h23v1H17z"/>
+      <path fill="#ffdfa9" d="M27 14h5v2h-5z"/>
+      <path class="tail-lights" fill="#ff543e" d="M17 12h6v2h-6zM35 12h6v2h-6z"/>
+      <path fill="#ffcb88" d="M18 12h3v1h-3zM36 12h3v1h-3z"/>
+    </g>
+  </defs>
+  <path fill="#171321" d="M8 0h4v26H8zM180 0h4v26h-4z"/>
+  <path fill="#695065" d="M10 0h1v26h-1zM182 0h1v26h-1z"/>
+  <path fill="none" stroke="#191321" d="M10 9Q100 25 182 9"/>
+  <path class="bulbs" fill="#ffda87" d="M19 11h2v2h-2zM39 14h2v2h-2zM59 16h2v2h-2zM79 17h2v2h-2zM99 17h2v2h-2zM119 17h2v2h-2zM139 16h2v2h-2zM159 14h2v2h-2zM175 10h2v2h-2z"/>
+  <path fill="#201829" d="M3 23h181l16 37H18z"/>
+  <path fill="#342335" d="M9 27h174v2H9zM14 35h173v2H14zM18 45h174v2H18zM22 56h173v2H22z"/>
+  <path stroke="#5e414b" d="M33 32l4 6m27-6 4 6m41-6 4 6m29-6 4 6m35-6 4 6M42 50l5 8m24-8 5 8m42-8 5 8m25-8 5 8m34-8 5 8"/>
+  <use href="#parked-car" transform="translate(39 21) scale(.32)" color="#633953"/>
+  <use href="#parked-car" transform="translate(109 21) scale(.32)" color="#725461"/>
+  <use href="#parked-car" transform="translate(13 28) scale(.38)" color="#3b405b"/>
+  <use href="#parked-car" transform="translate(79 28) scale(.38)" color="#82384b"/>
+  <use href="#parked-car" transform="translate(150 28) scale(.38)" color="#334454"/>
+  <use href="#parked-car" transform="translate(48 36) scale(.43)" color="#835749"/>
+  <use href="#parked-car" transform="translate(117 36) scale(.43)" color="#424461"/>
+  <use href="#parked-car" transform="translate(20 46) scale(.5)" color="#3b405b"/>
+  <use href="#parked-car" transform="translate(87 46) scale(.5)" color="#82384b"/>
+  <use href="#parked-car" transform="translate(159 46) scale(.5)" color="#334454"/>
+</svg>
+"""
+
+
 def render_index(site: dict) -> Route:
     prefix = ""
-    eyebrow = " · ".join(e(v) for v in (site.get("role", ""), site.get("availability", "")) if v)
-    dot = '<span class="dot" aria-hidden="true"></span>' if site.get("availability") else ""
-    eyebrow_html = f'<p class="eyebrow">{dot}{eyebrow}</p>' if eyebrow else ""
-    italic = f' <em>{e(site["headline_italic"])}</em>' if site.get("headline_italic") else ""
-    panel = f"""<div class="glass hero-panel">
-      {eyebrow_html}
-      <h1 id="hero-title">{e(site["headline"])}{italic}</h1>
-      <p class="intro">{e(site["intro"])}</p>
-      {contact_actions(site, prefix, include_social=False)}
+    panel = f"""<div class="hero-panel cinema">
+      <div class="projection">
+        <canvas width="160" height="90" aria-label="Tech shouldn’t just make sense. It should bring joy."></canvas>
+        <div class="transport" hidden>
+          <button class="pause" type="button" aria-label="Pause film"></button>
+          <button class="skip" type="button">Skip</button>
+        </div>
+        <div class="credits">
+          <h1 id="hero-title">{e(site["name"])}</h1>
+          <p class="eyebrow">{e(site["role"])} · {e(site["availability"])}</p>
+          {contact_actions(site, prefix, include_social=False)}
+          <button class="replay" type="button" hidden>Replay</button>
+        </div>
+      </div>
+      {DRIVE_IN}
     </div>"""
     return Route(f'{site["name"]}, {site.get("role", "")}'.rstrip(", "), site["description"], View(panel))
 

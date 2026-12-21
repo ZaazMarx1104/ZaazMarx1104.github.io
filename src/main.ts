@@ -1,3 +1,4 @@
+import { mountCinema } from "./cinema.js";
 // Progressive enhancement only: every page works with JavaScript off.
 
 function setupCopyButtons(): void {
@@ -88,7 +89,10 @@ function setupTocHighlight(): IntersectionObserver | undefined {
 }
 let toc: IntersectionObserver | undefined;
 
+let disposeCinema: (() => void) | undefined;
 function enhanceContent(): void {
+  disposeCinema?.();
+  disposeCinema = mountCinema();
   toc?.disconnect();
   setupCopyButtons();
   setupYouTube();

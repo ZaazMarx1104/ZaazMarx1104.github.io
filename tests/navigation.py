@@ -30,6 +30,33 @@ def check(base: str) -> None:
         assert page.locator(".hero-panel").is_visible()
         assert page.evaluate("window.initialSky === document.querySelector('.sky')")
 
+        # A wrapped nav should not stack the theater above the neighborhood.
+        for width, height in [(544, 800), (768, 1024), (917, 902), (932, 902), (960, 720), (961, 720)]:
+            page.set_viewport_size({"width": width, "height": height})
+            lot = page.locator(".parking-lot").bounding_box()
+            cottage = page.locator(".siding").bounding_box()
+            skyline = page.locator(".towers").bounding_box()
+            assert lot["x"] + lot["width"] < cottage["x"]
+            assert skyline["y"] + skyline["height"] < lot["y"] + lot["height"] <= height
+
+        # The phone layout scales all the art from one width, including
+        # across the old breakpoint where the lot jumped above the skyline.
+        ratios = []
+        for width, height in [(320, 568), (375, 812), (390, 844), (430, 932), (543, 800), (544, 800), (599, 900)]:
+            page.set_viewport_size({"width": width, "height": height})
+            film, lot, car, house, skyline, sun = [
+                page.locator(selector).first.bounding_box() for selector in
+                (".projection", ".parking-lot", ".parking-lot use", ".siding", ".towers", ".sun")
+            ]
+            assert film["x"] > 0 and lot["x"] + lot["width"] < house["x"]
+            assert skyline["y"] + skyline["height"] < lot["y"] + lot["height"] <= height
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            for link in page.locator(".credits a, .replay").all():
+                link.click(trial=True, timeout=2000)
+            ratios.append([box["width"] / width for box in (film, lot, car, house, skyline, sun)])
+        for values in zip(*ratios):
+            assert max(values) - min(values) < .002
+
         # A failed route request must still leave every page reachable.
         page.route("**/routes.json", lambda route: route.abort())
         page.reload()

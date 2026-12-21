@@ -966,3 +966,211 @@ code { font-family: var(--mono); font-size: 0.92rem; }
   .card:hover, .card:focus-within { transform: rotate(var(--tilt)); }
   .card:hover .card-more span { transform: none; }
 }
+
+/* Center the screen in the left half of the landscape. */
+.hero > .wrap:has(.cinema) { max-width: none; padding-inline: 0; }
+.hero .cinema {
+  position: relative;
+  left: 25%;
+  /* One perspective for the projection, light string and both rows of cars. */
+  --cinema-width: clamp(21rem, 25vw, 30rem);
+  width: var(--cinema-width);
+  transform: translateX(-50%) perspective(calc(2.2 * var(--cinema-width))) rotateY(20deg) skewY(-1.6deg);
+  padding: 0;
+  gap: 0;
+}
+.parking-lot {
+  overflow: visible;
+  position: absolute;
+  top: 96%;
+  width: 100%;
+  pointer-events: none;
+}
+.tail-lights { filter: drop-shadow(0 0 1.6px #ff3926); }
+.bulbs { filter: drop-shadow(0 0 2px #ffae37); }
+.projection {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 16/9;
+  container-type: inline-size;
+  background: color-mix(in srgb, var(--s1) 25%, #181324);
+  border: calc(var(--cinema-width) * .015) solid #251e2c;
+  border-left-color: #51394c;
+  border-top-color: #765265;
+  box-shadow: 0 0 0 2px #100d15, inset 0 0 0 1px #554050, 0 0 24px #ffbd9420;
+  user-select: none;
+}
+/* Keep the film on a fixed pixel grid while the sky tints the projection. */
+.projection canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: .84;
+}
+:root[data-theme="night"] .projection canvas { opacity: .72; }
+:root[data-theme="night"] .parking-lot { filter: brightness(.78); }
+.projection button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: .72rem var(--pixel);
+  color: var(--cream);
+  min-height: 28px;
+  padding: 0 .6rem;
+}
+.projection button:hover { color: var(--honey); }
+.transport:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+}
+.transport .pause { position: absolute; inset: 0; }
+.pause::after {
+  content: "";
+  position: absolute;
+  bottom: .5rem;
+  left: .65rem;
+  width: 5px;
+  height: 10px;
+  border-inline: 3px solid;
+  box-sizing: content-box;
+}
+.pause[aria-label="Play film"]::after {
+  border: 6px solid transparent;
+  border-left: 10px solid;
+  width: 0;
+  height: 0;
+}
+.transport .skip { position: relative; margin-left: auto; }
+.credits:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #f6e3c6;
+  background: #201729ba;
+  text-align: center;
+}
+.cinema .credits h1 { font-size: 9cqw; }
+.credits .eyebrow { display: block; font-size: max(.58rem, 2.95cqw); margin: 2cqw 0; }
+.cinema .actions { gap: 4cqw; margin: 2cqw 0 0; }
+.cinema .credits .button {
+  padding: 0 4cqw;
+  min-height: clamp(32px, 11cqw, 46px);
+  border-radius: 2px;
+  font: max(.76rem, 4cqw) var(--pixel);
+  color: var(--cream);
+}
+.cinema .credits .button.primary { color: var(--ink); background: #edc68d; border-color: #edc68d; }
+.cinema .credits .button:hover { background: #fff1d6; color: var(--ink); }
+@media (min-width: 34rem) and (max-width: 40rem) and (max-height: 32rem) {
+  :root { --nav-space: 7.5rem; }
+  .nav ul::after { display: none; }
+  .nav ul a { padding-inline: .35rem; }
+}
+@container (max-width: 15rem) {
+  .cinema .credits h1 { font-size: 8cqw; }
+  .credits .eyebrow { margin: 1cqw; font-size: .52rem; }
+  .cinema .actions { margin-top: 1cqw; }
+  .cinema .credits .button { padding-inline: 2cqw; font-size: .68rem; }
+}
+
+.neighborhood { display: none; }
+.hero:has(.cinema) .neighborhood { display: inline; }
+.towers { fill: color-mix(in srgb, var(--near) 48%, var(--far)); opacity: .78; }
+.city-lights { fill: #ffcd94; opacity: calc(.14 + var(--stars) * .65); }
+.lane { fill: color-mix(in srgb, var(--near) 78%, #898098); }
+.siding { fill: color-mix(in srgb, var(--far) 45%, #954c39); }
+.windows { fill: #ffcf79; filter: drop-shadow(0 0 5px #ff9f38); }
+
+/* The scene stays side by side even when the navigation wraps. */
+@media (height > 32rem), (orientation: portrait) {
+  .hero .cinema {
+    position: absolute;
+    top: min(calc(62% - var(--cinema-width) * .28), calc(100% - var(--cinema-width) * .94 - 1rem));
+  }
+}
+@media (max-width: 60rem) {
+  .hero .cinema {
+    --cinema-width: min(max(40vw, 24vw + 7.5rem), 21rem);
+    left: 26%;
+    top: max(calc(62% - var(--cinema-width) * .28), calc(87% - var(--cinema-width) * .91));
+  }
+  .hero:has(.cinema) .sun {
+    position: absolute;
+    inset: calc(var(--nav-space) + (100% - var(--nav-space)) * var(--sun-y)) auto auto 76%;
+    width: min(17vw, 17svh);
+    transform: translate(-50%, -50%);
+  }
+  .hero:has(.cinema) .trees {
+    inset: auto auto 0 76%;
+    height: clamp(82%, 88vw, 100%);
+    min-width: 0;
+    transform: translateX(-74%);
+  }
+}
+@media (width < 37.5rem) and ((height > 32rem) or (orientation: portrait)) {
+  /* Use one scale for the hillside, theater, sky and neighborhood. */
+  .hero:has(.cinema) {
+    --scene: 100vw;
+    min-height: clamp(calc(var(--nav-space) + .65 * var(--scene)), 100svh,
+                      calc(var(--nav-space) + 1.33 * var(--scene)));
+  }
+  .hero:has(.cinema) > .wrap { display: block; min-height: 0; }
+  .hero .cinema {
+    --cinema-width: calc(var(--scene) * .44);
+    top: auto;
+    bottom: calc(var(--scene) * .30);
+  }
+  .hero:has(.cinema) :is(.trees, .sky-land) {
+    top: auto;
+    bottom: 0;
+    height: calc(var(--scene) * 1.1);
+    width: auto;
+  }
+  .hero:has(.cinema) .sun { width: calc(var(--scene) * .17); }
+  .hero:has(.cinema) .firefly { width: .72vw; height: .72vw; }
+  .hero:has(.cinema) .stars { top: var(--nav-space); height: var(--scene); }
+  .hero:has(.cinema) .sky-note { left: .5rem; right: auto; bottom: .5rem; font-size: .6rem; }
+}
+@container (max-width: 12rem) {
+  .cinema .credits h1 { font-size: 9cqw; }
+  .cinema .credits .eyebrow { font-size: 3.8cqw; line-height: 1.15; }
+  .cinema .credits .actions { flex-wrap: nowrap; gap: 3cqw; }
+  .cinema .credits .button { font: 600 6.6cqw/1.1 Arial,sans-serif; min-height: 25px; padding-inline: 5cqw; }
+  .cinema .projection button { font-size: 5.6cqw; min-height: 24px; }
+  .cinema .pause[aria-label="Pause film"]::after { left: 4cqw; bottom: 4cqw; height: 5cqw; border-inline-width: 2px; }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+  .hero:has(.cinema) {
+    justify-content: start;
+    min-height: 100svh;
+    padding-block: calc(var(--nav-space) + .5rem) 2rem;
+  }
+  .hero:has(.cinema) > .wrap { display: block; min-height: 0; }
+  .hero:has(.cinema) .sun {
+    position: absolute;
+    inset: calc(var(--nav-space) + 4rem) auto auto 76%;
+    width: 12vw;
+    transform: translateX(-50%);
+  }
+  .hero .cinema {
+    --cinema-width: clamp(12.75rem, min(42vw, (100svh - var(--nav-space) - 1rem) * 1.08), 22rem);
+    top: auto;
+    margin-bottom: calc(var(--cinema-width) * .31);
+    left: 28%;
+  }
+  .hero:has(.cinema) .trees {
+    inset: 0 auto auto 76%;
+    height: 100%;
+    min-width: 0;
+    transform: translateX(-74%);
+  }
+}
