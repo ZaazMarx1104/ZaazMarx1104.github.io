@@ -1,0 +1,11 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "scripts": {
+    "build": "tsc && python build.py",
+    "serve": "python -m http.server 8000 --directory dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

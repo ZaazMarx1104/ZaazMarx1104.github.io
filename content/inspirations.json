@@ -1,0 +1,30 @@
+{
+  "intro": "TODO: a line on what's shaped how you think and build.",
+  "empty": "Nothing pinned up yet.",
+  "groups": [
+    {
+      "title": "Books",
+      "items": [
+        { "title": "TODO: book title", "by": "TODO: author", "note": "TODO: one line on what it changed for you.", "url": "" }
+      ]
+    },
+    {
+      "title": "Music",
+      "items": [
+        { "title": "TODO: album, song or artist", "by": "TODO: artist", "note": "TODO: one line on why it stuck.", "url": "" }
+      ]
+    },
+    {
+      "title": "People",
+      "items": [
+        { "title": "TODO: name", "by": "", "note": "TODO: what you learned from them.", "url": "" }
+      ]
+    },
+    {
+      "title": "Content",
+      "items": [
+        { "title": "TODO: a video, essay, talk or channel", "by": "TODO: who made it", "note": "TODO: one line on what it gave you.", "url": "" }
+      ]
+    }
+  ]
+}

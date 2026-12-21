@@ -1,0 +1,26 @@
+{
+  "name": "Aetazaz Siddiqi",
+  "role": "Product engineer",
+  "headline": "Technology that doesn't just make sense.",
+  "headline_italic": "It adds wonder.",
+  "intro": "I'm Aetazaz Siddiqi. I build calm, beautiful software that feels like a friend, not a consultant.",
+  "availability": "Open to new roles",
+  "description": "Portfolio of Aetazaz Siddiqi: case studies, projects, patents and research.",
+  "links": {
+    "github": "https://github.com/your-handle",
+    "linkedin": "https://www.linkedin.com/in/your-handle",
+    "resume": "resume.pdf",
+    "email": "you@example.com"
+  },
+  "about": [
+    "TODO: a few sentences about who you are and what you've worked on.",
+    "TODO: what you're looking for next."
+  ],
+  "principles": [
+    { "title": "TODO: Start from one real user", "body": "TODO: one or two sentences on why." },
+    { "title": "TODO: Ship the smallest useful thing", "body": "TODO: one or two sentences on why." },
+    { "title": "TODO: Measure, then add scope", "body": "TODO: one or two sentences on why." }
+  ],
+  "contact_line": "The fastest way to reach me is email. I reply within a couple of days.",
+  "custom_domain": ""
+}

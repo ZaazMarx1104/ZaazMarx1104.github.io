@@ -1,0 +1,73 @@
+{
+  "sections": [
+    { "id": "shipping-soon", "title": "Shipping soon", "intro": "Products in their last stretch before launch." },
+    { "id": "engineering-depth", "title": "Engineering depth", "intro": "Infrastructure work, where the interesting part is under the hood." }
+  ],
+  "projects": [
+    {
+      "slug": "barber-agent",
+      "section": "shipping-soon",
+      "status": "Shipping soon",
+      "title": "Barber agent",
+      "summary": "TODO: one line on what the barber agent does.",
+      "role": "TODO: e.g. Solo builder",
+      "timeline": "TODO: e.g. Oct 2026 – now",
+      "problem": "TODO: the problem, in the customer's words.",
+      "audience": "TODO: who it's for (e.g. independent barbershops and their clients).",
+      "demo": "",
+      "demo_alt": "",
+      "demo_poster": "",
+      "architecture": ["Client channel", "Agent", "Booking calendar", "Data store"],
+      "stack": ["TODO", "Python"],
+      "live_url": "",
+      "repo_url": "",
+      "install": "",
+      "learned": ["TODO: what building this taught you."]
+    },
+    {
+      "slug": "whatsapp-planner",
+      "section": "shipping-soon",
+      "status": "Shipping soon",
+      "title": "WhatsApp planner",
+      "summary": "TODO: one line on what the WhatsApp planner does.",
+      "role": "TODO",
+      "timeline": "TODO",
+      "problem": "TODO: the problem, in the user's words.",
+      "audience": "TODO: who it's for.",
+      "demo": "",
+      "demo_alt": "",
+      "demo_poster": "",
+      "architecture": ["WhatsApp", "Webhook", "Planner service", "Data store"],
+      "stack": ["TODO", "WhatsApp Business API"],
+      "live_url": "",
+      "repo_url": "",
+      "install": "",
+      "learned": ["TODO: what building this taught you."]
+    },
+    {
+      "slug": "verify-service",
+      "section": "engineering-depth",
+      "status": "",
+      "title": "verify-service",
+      "summary": "TODO: one line on what verify-service verifies and why it matters.",
+      "role": "TODO",
+      "timeline": "TODO",
+      "problem": "TODO: the problem it solves.",
+      "audience": "TODO: who calls it (services, teams, end users).",
+      "demo": "",
+      "demo_alt": "",
+      "demo_poster": "",
+      "architecture": ["Caller", "API", "Verifier", "Store"],
+      "stack": ["TODO"],
+      "live_url": "",
+      "repo_url": "",
+      "install": "TODO: e.g. pip install verify-service",
+      "learned": ["TODO: what building this taught you."]
+    }
+  ],
+  "field_notes": {
+    "intro": "Writing on building, patents and research.",
+    "empty": "Nothing pinned up yet. The first notes are still being written.",
+    "items": []
+  }
+}
