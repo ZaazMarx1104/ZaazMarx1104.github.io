@@ -213,22 +213,34 @@ main:focus { outline: none; }
 .nav .nav-cta { background: var(--ink); color: var(--cream); }
 .nav .nav-cta:hover { background: #45324a; color: var(--cream); }
 .nav :focus-visible { outline-color: var(--maple); }
-.brand { font-family: var(--display); font-size: 1.35rem; line-height: 1.2; white-space: nowrap; padding: 0.35rem 0 !important; }
+.nav .brand {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 0.35rem 0;
+}
 
+/* Keep the header clearance in sync with the number of navigation rows. */
+:root { --nav-space: 5.5rem; }
 @media (max-width: 60rem) {
-  /* name and "Say hello" on top, the other links below */
-  .nav { position: relative; justify-content: center; padding: 0.35rem; border-radius: 1.4rem; }
-  .brand { flex: 1 1 auto; padding: 0.5rem 0 0.5rem 0.85rem !important; font-size: 1.25rem; }
-  .theme-toggle { margin-right: 6.6rem; }
-  .nav ul { width: 100%; justify-content: center; gap: 0; }
-  .nav li:last-child { position: absolute; top: 0.35rem; right: 0.35rem; }
-  .nav .nav-cta { width: 6.25rem; padding-inline: 0; text-align: center; }
+  :root { --nav-space: 8.25rem; }
+  .nav { padding: 0.35rem; border-radius: 1.4rem; }
+  .nav .brand { margin-right: auto; padding-left: 0.75rem; }
+  .nav ul { order: 1; width: 100%; justify-content: center; gap: 0; }
+  [id] { scroll-margin-top: var(--nav-space); }
 }
 @media (max-width: 40rem) {
-  /* links split evenly over two rows: three, then two */
-  .nav a { padding: 0.65rem 0.45rem; font-size: 0.86rem; }
+  :root { --nav-space: 10.75rem; }
+  .nav a { font-size: 0.86rem; }
+  .nav ul a { padding: 0.65rem clamp(0.2rem, 6vw - 1rem, 0.85rem); }
   .nav ul::after { content: ""; flex-basis: 100%; order: 1; }
   .nav li:nth-child(n + 4) { order: 2; }
+}
+@media (max-width: 23rem) {
+  .nav { column-gap: 0.3rem; }
+  .nav .brand { font-size: 1.05rem; padding-left: 0.35rem; }
+  .nav .nav-cta { padding-inline: 0.65rem; }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -281,7 +293,7 @@ main:focus { outline: none; }
 @property --sun { syntax: "<color>"; inherits: true; initial-value: #ffe6ad; }
 @property --glow-0 { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --glow-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --sun-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --sun-y { syntax: "<number>"; inherits: true; initial-value: 0.45; }
 @property --stars { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 .sky {
@@ -291,7 +303,8 @@ main:focus { outline: none; }
   --tree: #4f4a2e;
   --near: #3e2530;
   --sun: #ffe6ad;
-  --sun-y: 0px;
+  --sun-y: 0.45;
+  --sun-x: max(76%, 50% + 18rem);
   --glow-0: rgb(255 226 160 / 0.85);
   --glow-1: rgb(255 190 110 / 0.35);
   --stars: 0;
@@ -306,25 +319,25 @@ main:focus { outline: none; }
 :root[data-sky="afternoon"] .sky {
   --s0: #f9e3b4; --s1: #f6c886; --s2: #eea062; --s3: #d9773f;
   --far: #d08a5a; --mid: #a95a3c; --tree: #6a6038; --near: #5a3330;
-  --sun-y: -150px;
+  --sun-y: 0.31;
 }
 :root[data-sky="dusk"] .sky {
   --s0: #4a3158; --s1: #8a4a5c; --s2: #d4724b; --s3: #f2b46b;
   --far: #8d4a45; --mid: #62303a; --tree: #3a3427; --near: #2a1a24;
-  --sun: #ffd08a; --sun-y: 110px;
+  --sun: #ffd08a; --sun-y: 0.59;
   --glow-0: rgb(255 200 130 / 0.75); --glow-1: rgb(240 140 90 / 0.3);
 }
 :root[data-sky="blue"] .sky {
   --s0: #1f1d3c; --s1: #3a3560; --s2: #7a5878; --s3: #c48a7c;
   --far: #5a4058; --mid: #3e2c46; --tree: #252a28; --near: #1d1424;
-  --sun: #ffd08a; --sun-y: 330px;
+  --sun: #ffd08a; --sun-y: 0.92;
   --glow-0: rgb(230 170 190 / 0.3); --glow-1: rgb(170 150 220 / 0.12);
   --stars: 0.4;
 }
 :root[data-sky="night"] .sky {
   --s0: #120e20; --s1: #221936; --s2: #3a2846; --s3: #4e3150;
   --far: #3b2b45; --mid: #2b1f36; --tree: #1d2420; --near: #170f1c;
-  --sun: #f3ead8; --sun-y: -240px;
+  --sun: #f3ead8; --sun-y: 0.21;
   --glow-0: rgb(243 234 216 / 0.32); --glow-1: rgb(190 180 230 / 0.1);
   --stars: 0.85;
 }
@@ -332,11 +345,11 @@ main:focus { outline: none; }
   :root:not([data-sky]) .sky {
     --s0: #4a3158; --s1: #8a4a5c; --s2: #d4724b; --s3: #f2b46b;
     --far: #8d4a45; --mid: #62303a; --tree: #3a3427; --near: #2a1a24;
-    --sun: #ffd08a; --sun-y: 110px;
+    --sun: #ffd08a; --sun-y: 0.59;
   }
 }
 
-.sky-land, .sky-glow, .sky-grain {
+.sky-land, .stars, .sky-grain, .sun, .trees {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -344,20 +357,44 @@ main:focus { outline: none; }
   z-index: -1;
   pointer-events: none;
 }
-@media (max-width: 40rem) {
-  /* keep the sun behind the panel and the trees in view on a phone */
-  .sky-land, .sky-glow { left: auto; right: -3.5rem; width: auto; min-width: calc(100% + 3.5rem); aspect-ratio: 1280 / 820; }
+/* Size and place the disc in the sky below the navigation. */
+.sun {
+  display: block;
+  overflow: visible;
+  fill: var(--sun);
+  inset: calc(var(--nav-space) + (100% - var(--nav-space)) * var(--sun-y)) auto auto var(--sun-x);
+  height: calc((100% - var(--nav-space)) * 0.23);
+  width: auto;
+  transform: translate(-50%, -50%);
 }
-.sky .sun { transform: translateY(var(--sun-y)); }
-.sky-land .sun { fill: var(--sun); }
+/* Keep the trees on the same baseline as the hills without stretching them. */
+.trees {
+  fill: var(--tree);
+  width: auto;
+  left: var(--sun-x);
+  transform: translateX(-75%);
+}
+@media (max-width: 60rem) {
+  /* Stack the sky and panel when there isn't room for them side by side. */
+  .sun {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: clamp(4rem, 13svh, 8rem);
+    height: auto;
+    margin: 0 auto 1.5rem;
+    transform: translateY(calc((var(--sun-y) - 0.21) * 22%));
+  }
+  :root[data-sky="blue"] .sun { opacity: 0; }
+  .sky-land, .trees { left: auto; width: auto; min-width: 100%; transform: none; }
+}
 .hill-far { fill: var(--far); }
 .hill-mid { fill: var(--mid); }
-.trees { fill: var(--tree); }
 .hill-near { fill: var(--near); }
 .stars { fill: var(--cream); opacity: var(--stars); }
-.sky-glow .g0 { stop-color: var(--glow-0); }
-.sky-glow .g1 { stop-color: var(--glow-1); }
-.sky-glow .g2 { stop-color: rgb(255 170 90 / 0); }
+.sun .g0 { stop-color: var(--glow-0); }
+.sun .g1 { stop-color: var(--glow-1); }
+.sun .g2 { stop-color: rgb(255 170 90 / 0); }
 .sky-glow { opacity: 0.9; }
 .sky-grain { opacity: 0.15; mix-blend-mode: overlay; }
 
@@ -430,11 +467,12 @@ main:focus { outline: none; }
   flex-direction: column;
   justify-content: center;
   min-height: clamp(40rem, 100svh, 54rem);
-  padding-block: 10.25rem 8rem;
+  padding-block: var(--nav-space) 5rem;
 }
 .hero > .wrap { width: 100%; }
-@media (min-width: 48rem) { .hero { padding-block: 8rem 7rem; } }
-@media (min-width: 60rem) { .hero { padding-block: 6.5rem 7rem; } }
+@media (width > 60rem) {
+  .hero { padding-block: calc(var(--nav-space) + 1rem) 6.5rem; }
+}
 
 .hero-panel {
   max-width: 39rem;
@@ -449,6 +487,14 @@ main:focus { outline: none; }
 .hero h1 em { color: var(--honey); }
 .intro { font-size: clamp(1.06rem, 2.2vw, 1.2rem); line-height: 1.6; color: #f6e2c8; margin: 0; }
 .hero .actions { margin-top: 0.4rem; }
+@media (max-width: 25rem) {
+  .hero-panel { padding: 1.125rem; gap: 0.875rem; }
+  .hero h1 { font-size: clamp(2rem, 9.5vw, 2.3rem); }
+  .hero .button { padding-inline: 1rem; }
+}
+@media (max-width: 40rem) and (max-height: 45rem) {
+  .hero .sun { width: 3.5rem; margin-bottom: 1rem; }
+}
 
 /* ------------------------------------------------------------ home blocks */
 .block { padding-block: clamp(3.5rem, 9vw, 6rem) 0; }
@@ -672,9 +718,11 @@ main:focus { outline: none; }
 }
 
 /* ------------------------------------------------------------ case study */
-.case-hero { padding-block: 10.5rem 5rem; }
-@media (min-width: 48rem) { .case-hero { padding-block: 8.5rem 6.5rem; } }
-@media (min-width: 60rem) { .case-hero { padding-block: 7.5rem 6.5rem; } }
+.case-hero { padding-block: var(--nav-space) 5rem; }
+@media (width > 60rem) {
+  .case-hero { padding-block: calc(var(--nav-space) + 2rem) 6.5rem; }
+}
+
 .case-panel {
   display: flex;
   flex-direction: column;
@@ -717,7 +765,7 @@ main:focus { outline: none; }
   .toc a:hover, .toc a[aria-current] { color: var(--link); border-left-color: var(--link); }
 }
 
-.case-body { max-width: 44rem; }
+.case-body { min-width: 0; max-width: 44rem; }
 .case-body section + section { margin-top: 3.5rem; }
 .case-body h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); margin-bottom: 1rem; }
 .chapter { display: block; margin-bottom: 0.45rem; color: var(--label); font-size: 0.72rem; }
@@ -848,6 +896,7 @@ code { font-family: var(--mono); font-size: 0.92rem; }
    Slow and breathing, and only when the visitor hasn't asked for less. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .sun { transition: opacity 1.2s ease-in-out; }
   .sky-glow { animation: breathe 9s ease-in-out infinite alternate; }
   /* the sky glides from one time of day to the next; head.ts walks it through
      each sky in between, one step every 2.4s */

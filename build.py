@@ -131,10 +131,9 @@ def theme_css(css: str) -> str:
 def page(*, site: dict, title: str, description: str, prefix: str, body: str, current: str) -> str:
     year = date.today().year
 
-    def nav_item(label: str, anchor: str, cls: str = "") -> str:
+    def nav_item(label: str, anchor: str) -> str:
         aria = ' aria-current="true"' if current == anchor else ""
-        klass = f' class="{cls}"' if cls else ""
-        return f'<li><a href="{prefix}#{anchor}"{klass}{aria}>{label}</a></li>'
+        return f'<li><a href="{prefix}#{anchor}"{aria}>{label}</a></li>'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -163,15 +162,15 @@ def page(*, site: dict, title: str, description: str, prefix: str, body: str, cu
 <header class="site-header">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="{prefix or './'}">{e(site["name"])}</a>
-    {THEME_TOGGLE}
     <ul>
       {nav_item("Things I&rsquo;ve made", "work")}
       {nav_item("Field notes", "field-notes")}
       {nav_item("Songbook", "songbook")}
       {nav_item("About", "about")}
       {nav_item("Inspirations", "inspirations")}
-      {nav_item("Say hello", "contact", "nav-cta")}
     </ul>
+    {THEME_TOGGLE}
+    <a class="nav-cta" href="{prefix}#contact">Say hello</a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -244,23 +243,27 @@ LEAF = (
 
 def sky_art() -> str:
     """Everything behind the hero's glass panel. All decorative."""
+    layer = (
+        f'viewBox="0 0 {W} {H}" '
+        'shape-rendering="crispEdges" aria-hidden="true" focusable="false"'
+    )
+    stars = f'<svg class="stars" preserveAspectRatio="xMidYMin slice" {layer}><path d="{_stars()}"/></svg>'
+    # The disc and glow share a square viewport, independent of the hills.
+    sun = (
+        '<svg class="sun" viewBox="-88 -88 176 176" aria-hidden="true" focusable="false">'
+        '<defs><radialGradient id="sun-glow"><stop offset="0" class="g0"/><stop offset=".4" class="g1"/>'
+        '<stop offset=".7" class="g2"/></radialGradient></defs>'
+        '<circle class="sky-glow" r="300" fill="url(#sun-glow)"/>'
+        f'<path shape-rendering="crispEdges" d="{_sun(0, 0, 88)}"/></svg>'
+    )
     landscape = (
-        f'<svg class="sky-land" viewBox="0 0 {W} {H}" preserveAspectRatio="xMaxYMax slice" '
-        f'shape-rendering="crispEdges" aria-hidden="true" focusable="false">'
-        f'<path class="stars" d="{_stars()}"/>'
-        f'<g class="sun"><path d="{_sun(960, 400, 88)}"/></g>'
+        f'<svg class="sky-land" preserveAspectRatio="none" {layer}>'
         f'<path class="hill-far" d="{_hill(560, 40, 0.004, 0.6)}"/>'
         f'<path class="hill-mid" d="{_hill(640, 34, 0.006, 2.1)}"/>'
-        f'<path class="trees" d="{_trees()}"/>'
         f'<path class="hill-near" d="{_hill(730, 26, 0.005, 4.0)}"/>'
         "</svg>"
     )
-    glow = (
-        f'<svg class="sky-glow" viewBox="0 0 {W} {H}" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">'
-        '<defs><radialGradient id="sun-glow"><stop offset="0" class="g0"/><stop offset=".4" class="g1"/>'
-        '<stop offset=".7" class="g2"/></radialGradient></defs>'
-        '<g class="sun"><circle cx="960" cy="400" r="300" fill="url(#sun-glow)"/></g></svg>'
-    )
+    trees = f'<svg class="trees" {layer}><path d="{_trees()}"/></svg>'
     grain = (
         '<svg class="sky-grain" aria-hidden="true" focusable="false"><filter id="grain">'
         '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter>'
@@ -268,7 +271,7 @@ def sky_art() -> str:
     )
     leaves = "".join(f'<span class="leaf leaf-{i}" aria-hidden="true">{LEAF}</span>' for i in (1, 2, 3))
     fireflies = "".join(f'<span class="firefly ff-{i}" aria-hidden="true"></span>' for i in range(1, 8))
-    return glow + landscape + leaves + fireflies + grain
+    return stars + sun + landscape + trees + leaves + fireflies + grain
 
 
 def sky_note() -> str:
