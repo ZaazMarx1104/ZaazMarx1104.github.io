@@ -16,6 +16,7 @@ import sys
 from datetime import date
 from html import escape
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).parent
 CONTENT = ROOT / "content"
@@ -128,12 +129,30 @@ def theme_css(css: str) -> str:
     return "".join(out)
 
 
-def page(*, site: dict, title: str, description: str, prefix: str, body: str, current: str) -> str:
+class MenuPage(NamedTuple):
+    label: str
+    body: str
+
+
+def page(
+    *, site: dict, menu: dict[str, MenuPage], title: str, description: str,
+    prefix: str, body: str, current: str,
+) -> str:
     year = date.today().year
 
-    def nav_item(label: str, anchor: str) -> str:
-        aria = ' aria-current="true"' if current == anchor else ""
-        return f'<li><a href="{prefix}#{anchor}"{aria}>{label}</a></li>'
+    def nav_link(slug: str) -> str:
+        attrs = ' class="nav-cta"' if slug == "contact" else ""
+        if not current:
+            # The former home-page anchors now point to their menu links.
+            attrs += f' id="{slug}"'
+        elif current == slug:
+            attrs += ' aria-current="page"'
+        elif current == "projects" and slug == "work":
+            attrs += ' aria-current="true"'
+        return f'<a href="{prefix}{slug}/"{attrs}>{e(menu[slug].label)}</a>'
+
+    links = "".join(f"<li>{nav_link(slug)}</li>" for slug in menu if slug != "contact")
+    home = ' aria-current="page"' if not current else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -161,16 +180,10 @@ def page(*, site: dict, title: str, description: str, prefix: str, body: str, cu
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <nav class="nav" aria-label="Main">
-    <a class="brand" href="{prefix or './'}">{e(site["name"])}</a>
-    <ul>
-      {nav_item("Things I&rsquo;ve made", "work")}
-      {nav_item("Field notes", "field-notes")}
-      {nav_item("Songbook", "songbook")}
-      {nav_item("About", "about")}
-      {nav_item("Inspirations", "inspirations")}
-    </ul>
+    <a class="brand" href="{prefix or './'}"{home}>{e(site["name"])}</a>
+    <ul>{links}</ul>
     {THEME_TOGGLE}
-    <a class="nav-cta" href="{prefix}#contact">Say hello</a>
+    {nav_link("contact")}
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -300,21 +313,35 @@ PIXEL_STAMP = (
 )
 
 
-def contact_section(site: dict, prefix: str, *, heading_level: int = 2) -> str:
-    h = f"h{heading_level}"
-    return f"""<section id="contact" class="contact" aria-labelledby="contact-title">
+def contact_page(site: dict, prefix: str) -> str:
+    return f"""<section class="hero sky" aria-labelledby="contact-title">
+  {sky_art()}
   <div class="wrap">
     <div class="letter">
       {PIXEL_STAMP}
-      <{h} id="contact-title">Say <em>hello</em></{h}>
+      <h1 id="contact-title">Say <em>hello</em></h1>
       <p>{e(site["contact_line"])}</p>
       {contact_actions(site, prefix)}
     </div>
   </div>
+  {sky_note()}
 </section>"""
 
 
-# ---------------------------------------------------------------- home
+# ---------------------------------------------------------------- menu pages
+
+
+def section_page(heading: str, content: str) -> str:
+    return f"""<header class="page-hero sky">
+  {sky_art()}
+  <div class="wrap">
+    <div class="glass page-panel">
+      <h1 id="page-title">{heading}</h1>
+    </div>
+  </div>
+  {sky_note()}
+</header>
+<div class="wrap page-content">{content}</div>"""
 
 
 def snapshot(p: dict, prefix: str) -> str:
@@ -343,14 +370,14 @@ def project_card(p: dict, prefix: str, tone: int = 0) -> str:
     rel = ' rel="noopener"' if external else ""
     return f"""<li class="card tone-{tone % 3}">
   {snapshot(p, prefix)}
-  <h4><a href="{e(project_href(p, prefix))}"{rel}>{e(p["title"])}</a></h4>
+  <h3><a href="{e(project_href(p, prefix))}"{rel}>{e(p["title"])}</a></h3>
   <p>{e(p["summary"])}</p>
   {f'<ul class="tags small" aria-label="Stack">{tags}</ul>' if tags else ""}
   <p class="card-more" aria-hidden="true">{more} <span>&rarr;</span></p>
 </li>"""
 
 
-def field_notes(data: dict) -> str:
+def field_notes(data: dict, prefix: str) -> str:
     notes = data.get("field_notes", {})
     items = []
     for n in notes.get("items", []):
@@ -358,21 +385,17 @@ def field_notes(data: dict) -> str:
         title = e(n["title"])
         if n.get("url"):
             rel = ' rel="noopener"' if is_external(n["url"]) else ""
-            title = f'<a href="{e(n["url"])}"{rel}>{title}</a>'
+            title = f'<a href="{e(link(n["url"], prefix))}"{rel}>{title}</a>'
         meta_html = f'<p class="label">{meta}</p>' if meta else ""
         summary = f'<p>{e(n["summary"])}</p>' if n.get("summary") else ""
-        items.append(f"<li>{meta_html}<h3>{title}</h3>{summary}</li>")
+        items.append(f"<li>{meta_html}<h2>{title}</h2>{summary}</li>")
     intro = f'<p class="section-intro">{e(notes["intro"])}</p>' if notes.get("intro") else ""
     listing = (
-        f'<ul class="notes" aria-labelledby="notes-title">{"".join(items)}</ul>'
+        f'<ul class="notes" aria-labelledby="page-title">{"".join(items)}</ul>'
         if items
         else f'<p class="notes-empty">{e(notes.get("empty", "Nothing here yet."))}</p>'
     )
-    return f"""<section id="field-notes" class="wrap block" aria-labelledby="notes-title">
-  <h2 id="notes-title">Field <em>notes</em></h2>
-  {intro}
-  {listing}
-</section>"""
+    return intro + listing
 
 
 CASSETTE = (
@@ -385,13 +408,13 @@ CASSETTE = (
 )
 
 
-def songbook(data: dict) -> str:
+def songbook(data: dict, prefix: str) -> str:
     book = data.get("songbook") or {}
     rows = []
     for i, s in enumerate(book.get("songs", [])):
         side, n = ("A", i + 1) if i < 6 else ("B", i - 5)
         listen = (
-            f'<a class="listen" href="{e(s["url"])}" rel="noopener" aria-label="Listen to {e(s["title"])}">Listen</a>'
+            f'<a class="listen" href="{e(link(s["url"], prefix))}" rel="noopener" aria-label="Listen to {e(s["title"])}">Listen</a>'
             if s.get("url")
             else ""
         )
@@ -399,23 +422,19 @@ def songbook(data: dict) -> str:
         note = f'<p>{e(s["note"])}</p>' if s.get("note") else ""
         rows.append(
             f'<li><span class="track" aria-hidden="true">{side}{n}</span>'
-            f'<div class="track-body"><h3>{e(s["title"])}</h3>{note}</div>'
+            f'<div class="track-body"><h2>{e(s["title"])}</h2>{note}</div>'
             f'<div class="track-meta">{year}{listen}</div></li>'
         )
     intro = f'<p class="section-intro">{e(book["intro"])}</p>' if book.get("intro") else ""
     listing = (
-        f'<ol class="tracklist" aria-labelledby="songs-title">{"".join(rows)}</ol>'
+        f'<ol class="tracklist" aria-labelledby="page-title">{"".join(rows)}</ol>'
         if rows
         else f'<p class="notes-empty">{e(book.get("empty", "No songs up yet."))}</p>'
     )
-    return f"""<section id="songbook" class="wrap block" aria-labelledby="songs-title">
-  <div class="songbook-head">{CASSETTE}<h2 id="songs-title">Song<em>book</em></h2></div>
-  {intro}
-  {listing}
-</section>"""
+    return intro + listing
 
 
-def inspirations(data: dict) -> str:
+def inspirations(data: dict, prefix: str) -> str:
     """A pinboard of what has shaped Aetazaz: books, music, people, anything."""
     board = data.get("inspirations") or {}
     groups = []
@@ -424,28 +443,23 @@ def inspirations(data: dict) -> str:
         for item in g.get("items", []):
             title = e(item["title"])
             if item.get("url"):
-                title = f'<a href="{e(item["url"])}" rel="noopener">{title}</a>'
+                title = f'<a href="{e(link(item["url"], prefix))}" rel="noopener">{title}</a>'
             by = f'<p class="by">{e(item["by"])}</p>' if item.get("by") else ""
             note = f'<p>{e(item["note"])}</p>' if item.get("note") else ""
-            cards.append(f'<li class="pin"><h4>{title}</h4>{by}{note}</li>')
+            cards.append(f'<li class="pin"><h3>{title}</h3>{by}{note}</li>')
         if not cards:
             continue
         gid = "insp-" + re.sub(r"[^a-z0-9]+", "-", g["title"].lower()).strip("-")
         groups.append(
-            f'<section class="pin-group" aria-labelledby="{gid}"><h3 id="{gid}">{e(g["title"])}</h3>'
+            f'<section class="pin-group" aria-labelledby="{gid}"><h2 class="label" id="{gid}">{e(g["title"])}</h2>'
             f'<ul class="pins">{"".join(cards)}</ul></section>'
         )
     intro = f'<p class="section-intro">{e(board["intro"])}</p>' if board.get("intro") else ""
     body = f'<div class="pin-board">{"".join(groups)}</div>' if groups else f'<p class="notes-empty">{e(board.get("empty", "Nothing pinned up yet."))}</p>'
-    return f"""<section id="inspirations" class="wrap block" aria-labelledby="insp-title">
-  <h2 id="insp-title">Inspirations</h2>
-  {intro}
-  {body}
-</section>"""
+    return intro + body
 
 
-def render_index(site: dict, data: dict) -> str:
-    prefix = ""
+def work(data: dict, prefix: str) -> str:
     sections = []
     shown = 0
     for section in data["sections"]:
@@ -457,24 +471,50 @@ def render_index(site: dict, data: dict) -> str:
         intro = f'<p class="section-intro">{e(section["intro"])}</p>' if section.get("intro") else ""
         sections.append(
             f'<section class="work-group" aria-labelledby="sec-{e(section["id"])}">'
-            f'<h3 id="sec-{e(section["id"])}">{e(section["title"])}</h3>{intro}'
+            f'<h2 class="label" id="sec-{e(section["id"])}">{e(section["title"])}</h2>{intro}'
             f'<ul class="cards">{"".join(cards)}</ul></section>'
         )
 
-    eyebrow = " · ".join(e(v) for v in (site.get("role", ""), site.get("availability", "")) if v)
-    dot = '<span class="dot" aria-hidden="true"></span>' if site.get("availability") else ""
-    eyebrow_html = f'<p class="eyebrow">{dot}{eyebrow}</p>' if eyebrow else ""
-    italic = f' <em>{e(site["headline_italic"])}</em>' if site.get("headline_italic") else ""
+    return "".join(sections)
+
+
+def about_page(site: dict) -> str:
     about = "".join(f"<p>{e(par)}</p>" for par in site["about"])
     principles = "".join(
-        f'<li><h4>{e(pr["title"])}</h4><p>{e(pr["body"])}</p></li>' for pr in site.get("principles", [])
+        f'<li><h3>{e(pr["title"])}</h3><p>{e(pr["body"])}</p></li>' for pr in site.get("principles", [])
     )
     principles_block = (
-        f'<h3 id="how-title">How I build</h3><ol class="principles" aria-labelledby="how-title">{principles}</ol>'
+        f'<h2 class="label" id="how-title">How I build</h2><ol class="principles" aria-labelledby="how-title">{principles}</ol>'
         if principles
         else ""
     )
 
+    return f'<div class="prose">{about}</div>{principles_block}'
+
+
+def menu_pages(site: dict, data: dict) -> dict[str, MenuPage]:
+    """The same ordered set of pages drives the navigation and static files."""
+    prefix = "../"
+    menu = {
+        "work": MenuPage("Things I’ve made", section_page("Things I’ve <em>made</em>", work(data, prefix))),
+        "field-notes": MenuPage("Field notes", section_page("Field <em>notes</em>", field_notes(data, prefix))),
+    }
+    if data["songbook"]:
+        heading = f'{CASSETTE}<span>Song<em>book</em></span>'
+        menu["songbook"] = MenuPage("Songbook", section_page(heading, songbook(data, prefix)))
+    menu["about"] = MenuPage("About", section_page("About", about_page(site)))
+    if data["inspirations"]:
+        menu["inspirations"] = MenuPage("Inspirations", section_page("Inspirations", inspirations(data, prefix)))
+    menu["contact"] = MenuPage("Say hello", contact_page(site, prefix))
+    return menu
+
+
+def render_index(site: dict, menu: dict[str, MenuPage]) -> str:
+    prefix = ""
+    eyebrow = " · ".join(e(v) for v in (site.get("role", ""), site.get("availability", "")) if v)
+    dot = '<span class="dot" aria-hidden="true"></span>' if site.get("availability") else ""
+    eyebrow_html = f'<p class="eyebrow">{dot}{eyebrow}</p>' if eyebrow else ""
+    italic = f' <em>{e(site["headline_italic"])}</em>' if site.get("headline_italic") else ""
     body = f"""<section class="hero sky" aria-labelledby="hero-title">
   {sky_art()}
   <div class="wrap">
@@ -486,22 +526,10 @@ def render_index(site: dict, data: dict) -> str:
     </div>
   </div>
   {sky_note()}
-</section>
-<section id="work" class="wrap block" aria-labelledby="work-title">
-  <h2 id="work-title">Things I&rsquo;ve <em>made</em></h2>
-  {"".join(sections)}
-</section>
-{field_notes(data)}
-{songbook(data) if data.get("songbook") else ""}
-<section id="about" class="wrap block" aria-labelledby="about-title">
-  <h2 id="about-title">About</h2>
-  <div class="prose">{about}</div>
-  {principles_block}
-</section>
-{inspirations(data) if data.get("inspirations") else ""}
-{contact_section(site, prefix)}"""
+</section>"""
     return page(
         site=site,
+        menu=menu,
         title=f'{site["name"]}, {site.get("role", "")}'.rstrip(", "),
         description=site["description"],
         prefix=prefix,
@@ -615,7 +643,7 @@ def prev_next(projects: list[dict], index: int, prefix: str) -> str:
     return f'<nav class="prev-next wrap" aria-label="More projects">{"".join(items)}</nav>'
 
 
-def render_case_study(site: dict, data: dict, index: int) -> str:
+def render_case_study(site: dict, data: dict, index: int, menu: dict[str, MenuPage]) -> str:
     p = data["projects"][index]
     prefix = "../../"
     section_title = next((s["title"] for s in data["sections"] if s["id"] == p["section"]), "Work")
@@ -639,12 +667,12 @@ def render_case_study(site: dict, data: dict, index: int) -> str:
     )
 
     body = f"""<div class="case">
-  <header class="case-hero sky">
+  <header class="page-hero sky">
     {sky_art()}
     <div class="wrap">
-      <div class="glass case-panel">
+      <div class="glass page-panel">
         <nav aria-label="Breadcrumb" class="crumbs"><ol>
-          <li><a href="{prefix}#work">Things I&rsquo;ve made</a></li>
+          <li><a href="{prefix}work/">{e(menu["work"].label)}</a></li>
           <li><span>{e(section_title)}</span></li>
         </ol></nav>
         <h1>{e(p["title"])}</h1>
@@ -665,15 +693,18 @@ def render_case_study(site: dict, data: dict, index: int) -> str:
     <article class="case-body">{sections}</article>
   </div>
   {prev_next(data["projects"], index, prefix)}
-</div>
-{contact_section(site, prefix)}"""
+  <div id="contact" class="wrap case-contact">
+    <a class="button primary" href="{prefix}contact/">{e(menu["contact"].label)}</a>
+  </div>
+</div>"""
     return page(
         site=site,
+        menu=menu,
         title=f'{p["title"]}: case study | {site["name"]}',
         description=p["summary"],
         prefix=prefix,
         body=body,
-        current="work",
+        current="projects",
     )
 
 
@@ -697,12 +728,24 @@ def main() -> int:
     shutil.copytree(JS_BUILD, DIST / "assets", ignore=shutil.ignore_patterns("head.js"))  # head.js is inlined
     write(DIST / "styles.css", theme_css((STATIC / "styles.css").read_text(encoding="utf-8")))
 
-    write(DIST / "index.html", render_index(site, data))
-    pages = 1
+    menu = menu_pages(site, data)
+    write(DIST / "index.html", render_index(site, menu))
+    for slug, entry in menu.items():
+        html = page(
+            site=site,
+            menu=menu,
+            title=f'{entry.label} | {site["name"]}',
+            description=f'{entry.label} — {site["description"]}',
+            prefix="../",
+            body=entry.body,
+            current=slug,
+        )
+        write(DIST / slug / "index.html", html)
+    pages = 1 + len(menu)
     for i, p in enumerate(data["projects"]):
         if p.get("external_url"):
             continue
-        write(DIST / "projects" / p["slug"] / "index.html", render_case_study(site, data, i))
+        write(DIST / "projects" / p["slug"] / "index.html", render_case_study(site, data, i, menu))
         pages += 1
         demo = p.get("demo", "")
         if demo and not YOUTUBE_ID.search(demo) and not demo.lower().endswith(".gif") and not is_external(demo):

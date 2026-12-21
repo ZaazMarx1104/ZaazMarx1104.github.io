@@ -11,6 +11,14 @@ npm run build
 npm run serve      # http://localhost:8000
 ```
 
+## Pages
+
+The homepage keeps the introduction and contact buttons. Each menu link opens
+its own static page. The name in the header links back home. In `build.py`,
+`menu_pages()` defines the navigation order and the pages to generate.
+Old homepage links such as `/#songbook` forward to the new page when
+JavaScript is enabled. The main navigation works without JavaScript.
+
 ## Edit content
 
 Why the pages are laid out the way they are: [docs/user-journeys.md](docs/user-journeys.md).
@@ -20,7 +28,7 @@ Why the pages are laid out the way they are: [docs/user-journeys.md](docs/user-j
   it), links, About text, "How I build" principles, contact line, custom
   domain.
 - `content/projects.json`: sections (with a one-line intro) and one entry per
-  project. Each becomes a card on the home page and a case study at
+  project. Each becomes a card on `/work/` and a case study at
   `projects/<slug>/`.
   - `role`, `timeline`, `status`, `stack`, `live_url`, `repo_url` fill the
     "At a glance" box. Empty fields are hidden.
@@ -33,20 +41,20 @@ Why the pages are laid out the way they are: [docs/user-journeys.md](docs/user-j
   - `architecture`: the boxes of a simple flow diagram, in order. Or set
     `architecture_image` + `architecture_alt` to use an image instead.
   - `live_url` / `install`: either or both; empty shows "Not public yet".
-  - A GIF `demo` also fills the project's polaroid on the home page;
+  - A GIF `demo` also fills the project's polaroid on `/work/`;
     without one the polaroid shows a pixel-dithered placeholder.
   - `field_notes.items`: writing, patents and research for the Field notes
-    section, each `{title, kind, date, summary, url}`. Empty shows
+    page, each `{title, kind, date, summary, url}`. Empty shows
     `field_notes.empty`.
-- `content/songs.json`: the Songbook section. An `intro` line, then one
+- `content/songs.json`: the Songbook page. An `intro` line, then one
   entry per song: `title`, `year`, `note` (a line about it) and `url` (where
   to listen; empty hides the Listen link). An empty `songs` list shows
-  `empty`; delete the file to drop the section.
+  `empty`; delete the file to remove its page and menu link.
 - `content/inspirations.json`: the Inspirations pinboard (books, music,
   people, anything that shaped you). `groups` each have a `title` (shown as
   the column label) and `items` of `title`, `by`, `note`, `url` (optional;
   makes the title a link). Add, rename or remove groups freely; empty groups
-  are hidden, and deleting the file drops the section.
+  are hidden, and deleting the file removes its page and menu link.
 - Put your resume at `static/resume.pdf`.
 
 ## Look and feel

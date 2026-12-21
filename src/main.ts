@@ -46,12 +46,20 @@ function setupYouTube(): void {
 // Move focus to the target of in-page links so keyboard users continue from
 // where they landed.
 function setupFocusOnHashLinks(): void {
-  window.addEventListener("hashchange", () => {
-    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  function handleHash(): void {
+    const target = document.getElementById(location.hash.slice(1));
     if (!target) return;
+    // Old bookmarks such as /#songbook now target a link on the homepage.
+    if (target instanceof HTMLAnchorElement && target.matches(".nav a")) {
+      location.replace(target.href);
+      return;
+    }
     if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
-  });
+  }
+
+  window.addEventListener("hashchange", handleHash);
+  if (location.hash) handleHash();
 }
 
 // Highlight the table-of-contents entry for the section being read.

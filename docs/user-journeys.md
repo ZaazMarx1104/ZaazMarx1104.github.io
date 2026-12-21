@@ -18,7 +18,7 @@ in `build.py` and `static/styles.css` should trace back to one of these.
 
 1. Lands on home. **Above the fold on a phone**: name, role, one-line pitch,
    availability, **Email** (primary) and **Resume** (secondary).
-2. Optionally scrolls to Work to sanity-check there is real work.
+2. Optionally opens **Things I’ve made** to sanity-check there is real work.
 3. Taps Email or Resume. Done.
 
 Design consequences: email is the primary button, not GitHub. Availability is a
@@ -26,7 +26,7 @@ visible chip, not buried in About. No splash, no animation before content.
 
 ### 2. Hiring manager: "How do they think about product?"
 
-1. Home → scans the **Things I've made** polaroids. Each card answers *what is it, is it real
+1. Opens **Things I’ve made** and scans the polaroids. Each card answers *what is it, is it real
    (status), what's it built with* without clicking.
 2. Opens the most relevant case study.
 3. Reads the **At a glance** box first (role, timeline, status, stack, links),
@@ -48,7 +48,7 @@ install command has a one-click copy; repo and live links sit in At a glance.
 
 ### 4. Returning visitor: "Did it ship yet?"
 
-1. Home → status badges show *Shipping soon* vs *Live* at a glance.
+1. Things I’ve made → status badges show *Shipping soon* vs *Live* at a glance.
 
 Design consequences: status is data in `projects.json`, rendered as a badge;
 flipping it is a one-line commit.
@@ -69,8 +69,13 @@ flipping it is a one-line commit.
 ## Page map
 
 ```
-/                       Hero → Things I've made (by section) → Field notes
-                        → Songbook → About → Inspirations → Say hello
+/                       Introduction, availability, email and resume
+/work/                  Things I’ve made, grouped by section
+/field-notes/           Writing, patents and research
+/songbook/              Songs and listening links
+/about/                 Background and How I build
+/inspirations/          Pinboard
+/contact/               Say hello, resume and social links
 /projects/<slug>/       Sky header: breadcrumb, title, status → summary
                         → At a glance → Chapters (contents) → Problem → Demo
                         → Architecture → Stack → Try it → What I learned
