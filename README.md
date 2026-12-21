@@ -13,11 +13,24 @@ npm run serve      # http://localhost:8000
 
 ## Pages
 
-The homepage keeps the introduction and contact buttons. Each menu link opens
-its own static page. The name in the header links back home. In `build.py`,
-`menu_pages()` defines the navigation order and the pages to generate.
-Old homepage links such as `/#songbook` forward to the new page when
-JavaScript is enabled. The main navigation works without JavaScript.
+The build generates complete HTML for direct visits and a shared `routes.json`
+for single-page navigation. Both use the same page templates. Edit
+`menu_pages()` in `build.py` to change the menu order or add pages.
+
+On the first hover, focus or press on a page link, `src/main.ts` loads the
+route data. It swaps the panel and content while keeping the navigation,
+animated sky and theme controls mounted. Keep persistent elements such as a
+future audio player outside `#panel` and `#content`. Media files load separately.
+
+Every URL works without JavaScript. Older homepage links like `/#songbook`
+forward to their new pages with JavaScript enabled. If the route data fails
+to load, the browser follows the original link.
+
+## Navigation smoke test
+
+With the site running and Python Playwright and Chromium installed, run
+`python tests/navigation.py http://localhost:8000/`. The test also accepts
+a URL under a subdirectory.
 
 ## Edit content
 

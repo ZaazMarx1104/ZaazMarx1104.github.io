@@ -746,6 +746,7 @@ main:focus { outline: none; }
   border: 1px solid rgb(255 236 210 / 0.4);
   border-radius: 50%;
 }
+.scroll-link[hidden] { display: none; }
 .scroll-link:hover, .scroll-link:focus-visible { color: var(--honey); border-color: currentColor; }
 .scroll-link:focus-visible { outline-color: var(--honey); }
 

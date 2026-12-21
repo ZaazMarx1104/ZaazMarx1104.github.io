@@ -129,15 +129,26 @@ def theme_css(css: str) -> str:
     return "".join(out)
 
 
+class View(NamedTuple):
+    panel: str
+    content: str = ""
+
+
 class MenuPage(NamedTuple):
     label: str
-    body: str
+    view: View
 
 
-def page(
-    *, site: dict, menu: dict[str, MenuPage], title: str, description: str,
-    prefix: str, body: str, current: str,
-) -> str:
+class Route(NamedTuple):
+    title: str
+    description: str
+    view: View
+
+
+def page(site: dict, menu: dict[str, MenuPage], path: str, route: Route) -> str:
+    title, description, view = route
+    prefix = "../" * path.count("/")
+    current = path.partition("/")[0]
     year = date.today().year
 
     def nav_link(slug: str) -> str:
@@ -187,7 +198,17 @@ def page(
   </nav>
 </header>
 <main id="main" tabindex="-1">
-{body}
+<header class="hero sky">
+  {sky_art()}
+  <div class="wrap" id="panel">{view.panel}</div>
+  <a class="scroll-link" href="#content" aria-label="Scroll to content"{"" if view.content else " hidden"}>
+    <svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges">
+      <path fill="currentColor" d="M4 0h1v7h1V6h1V5h1V4h1v1H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V4h1v1h1v1h1v1h1z"/>
+    </svg>
+  </a>
+  {sky_note()}
+</header>
+<div id="content">{view.content}</div>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
@@ -313,45 +334,28 @@ PIXEL_STAMP = (
 )
 
 
-def contact_page(site: dict, prefix: str) -> str:
-    return f"""<section class="hero sky" aria-labelledby="contact-title">
-  {sky_art()}
-  <div class="wrap">
-    <div class="letter">
+def contact_page(site: dict, prefix: str) -> View:
+    return View(f"""<div class="letter">
       {PIXEL_STAMP}
       <h1 id="contact-title">Say <em>hello</em></h1>
       <p>{e(site["contact_line"])}</p>
       {contact_actions(site, prefix)}
-    </div>
-  </div>
-  {sky_note()}
-</section>"""
+    </div>""")
 
 
 # ---------------------------------------------------------------- menu pages
 
 
-def page_header(heading: str, *, crumbs: str = "", badge: str = "") -> str:
-    return f"""<header class="hero sky">
-  {sky_art()}
-  <div class="wrap">
-    <div class="glass page-panel">
+def page_panel(heading: str, *, crumbs: str = "", badge: str = "") -> str:
+    return f"""<div class="glass page-panel">
       {crumbs}
       <h1 id="page-title">{heading}</h1>
       {badge}
-    </div>
-  </div>
-  <a class="scroll-link" href="#content" aria-label="Scroll to content">
-    <svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges">
-      <path fill="currentColor" d="M4 0h1v7h1V6h1V5h1V4h1v1H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V4h1v1h1v1h1v1h1z"/>
-    </svg>
-  </a>
-  {sky_note()}
-</header>"""
+    </div>"""
 
 
-def section_page(heading: str, content: str) -> str:
-    return f'{page_header(heading)}<div id="content" class="wrap page-content">{content}</div>'
+def section_page(heading: str, content: str) -> View:
+    return View(page_panel(heading), f'<div class="wrap page-content">{content}</div>')
 
 
 def snapshot(p: dict, prefix: str) -> str:
@@ -519,33 +523,19 @@ def menu_pages(site: dict, data: dict) -> dict[str, MenuPage]:
     return menu
 
 
-def render_index(site: dict, menu: dict[str, MenuPage]) -> str:
+def render_index(site: dict) -> Route:
     prefix = ""
     eyebrow = " · ".join(e(v) for v in (site.get("role", ""), site.get("availability", "")) if v)
     dot = '<span class="dot" aria-hidden="true"></span>' if site.get("availability") else ""
     eyebrow_html = f'<p class="eyebrow">{dot}{eyebrow}</p>' if eyebrow else ""
     italic = f' <em>{e(site["headline_italic"])}</em>' if site.get("headline_italic") else ""
-    body = f"""<section class="hero sky" aria-labelledby="hero-title">
-  {sky_art()}
-  <div class="wrap">
-    <div class="glass hero-panel">
+    panel = f"""<div class="glass hero-panel">
       {eyebrow_html}
       <h1 id="hero-title">{e(site["headline"])}{italic}</h1>
       <p class="intro">{e(site["intro"])}</p>
       {contact_actions(site, prefix, include_social=False)}
-    </div>
-  </div>
-  {sky_note()}
-</section>"""
-    return page(
-        site=site,
-        menu=menu,
-        title=f'{site["name"]}, {site.get("role", "")}'.rstrip(", "),
-        description=site["description"],
-        prefix=prefix,
-        body=body,
-        current="",
-    )
+    </div>"""
+    return Route(f'{site["name"]}, {site.get("role", "")}'.rstrip(", "), site["description"], View(panel))
 
 
 # ---------------------------------------------------------------- case study
@@ -653,7 +643,7 @@ def prev_next(projects: list[dict], index: int, prefix: str) -> str:
     return f'<nav class="prev-next wrap" aria-label="More projects">{"".join(items)}</nav>'
 
 
-def render_case_study(site: dict, data: dict, index: int, menu: dict[str, MenuPage]) -> str:
+def render_case_study(site: dict, data: dict, index: int, menu: dict[str, MenuPage]) -> Route:
     p = data["projects"][index]
     prefix = "../../"
     section_title = next((s["title"] for s in data["sections"] if s["id"] == p["section"]), "Work")
@@ -680,9 +670,9 @@ def render_case_study(site: dict, data: dict, index: int, menu: dict[str, MenuPa
       <li><a href="{prefix}work/">{e(menu["work"].label)}</a></li>
       <li><span>{e(section_title)}</span></li>
     </ol></nav>"""
+    panel = page_panel(e(p["title"]), crumbs=crumbs, badge=badge)
     body = f"""<div class="case">
-  {page_header(e(p["title"]), crumbs=crumbs, badge=badge)}
-  <div id="content" class="case-head wrap">
+  <div class="case-head wrap">
     <p class="lead">{e(p["summary"])}</p>
     {at_a_glance(p)}
   </div>
@@ -698,15 +688,7 @@ def render_case_study(site: dict, data: dict, index: int, menu: dict[str, MenuPa
     <a class="button primary" href="{prefix}contact/">{e(menu["contact"].label)}</a>
   </div>
 </div>"""
-    return page(
-        site=site,
-        menu=menu,
-        title=f'{p["title"]}: case study | {site["name"]}',
-        description=p["summary"],
-        prefix=prefix,
-        body=body,
-        current="projects",
-    )
+    return Route(f'{p["title"]}: case study | {site["name"]}', p["summary"], View(panel, body))
 
 
 # ---------------------------------------------------------------- main
@@ -730,27 +712,25 @@ def main() -> int:
     write(DIST / "styles.css", theme_css((STATIC / "styles.css").read_text(encoding="utf-8")))
 
     menu = menu_pages(site, data)
-    write(DIST / "index.html", render_index(site, menu))
+    routes = {"": render_index(site)}
     for slug, entry in menu.items():
-        html = page(
-            site=site,
-            menu=menu,
-            title=f'{entry.label} | {site["name"]}',
-            description=f'{entry.label} — {site["description"]}',
-            prefix="../",
-            body=entry.body,
-            current=slug,
+        routes[f"{slug}/"] = Route(
+            f'{entry.label} | {site["name"]}', f'{entry.label} — {site["description"]}', entry.view
         )
-        write(DIST / slug / "index.html", html)
-    pages = 1 + len(menu)
     for i, p in enumerate(data["projects"]):
         if p.get("external_url"):
             continue
-        write(DIST / "projects" / p["slug"] / "index.html", render_case_study(site, data, i, menu))
-        pages += 1
+        routes[f'projects/{p["slug"]}/'] = render_case_study(site, data, i, menu)
         demo = p.get("demo", "")
         if demo and not YOUTUBE_ID.search(demo) and not demo.lower().endswith(".gif") and not is_external(demo):
             print(f"warning: {p['slug']}: demo is neither a YouTube link nor a .gif", file=sys.stderr)
+
+    # Direct visits and in-app navigation use the same rendered content.
+    bundle = {}
+    for path, route in routes.items():
+        write(DIST / path / "index.html", page(site, menu, path, route))
+        bundle[path] = dict(title=route.title, description=route.description, **route.view._asdict())
+    write(DIST / "routes.json", json.dumps(bundle, ensure_ascii=False, separators=(",", ":")))
 
     # GitHub Pages: skip Jekyll; set the custom domain once there is one.
     write(DIST / ".nojekyll", "")
@@ -761,7 +741,7 @@ def main() -> int:
     if resume and not is_external(resume) and not (DIST / resume).exists():
         print(f"warning: {resume} not found in static/; the Resume link will 404", file=sys.stderr)
 
-    print(f"Built {pages} pages into {DIST.relative_to(ROOT)}/")
+    print(f"Built {len(routes)} pages into {DIST.relative_to(ROOT)}/")
     return 0
 
 
