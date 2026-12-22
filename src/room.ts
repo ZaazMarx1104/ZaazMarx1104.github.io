@@ -448,7 +448,127 @@ function draw(
       );
     }
   }
+
+  // Stay within open water, clear of sailboats, window posts and the lamp.
+  const shallow = tall && pcTop - pcWidth * .089 - water < horizon * .14;
+  const spots = shallow
+    ? [[4, 12], [20, 28]]
+    : tall
+      ? [[5, 16], [31, 48], [52, 67]]
+      : [[19, 25.5], [74, 82]];
+  return {
+    w, h, spots,
+    maxWidth: Math.min(13, 100 * horizon * .27 / w),
+    low: (water + horizon * (shallow ? .045 : .068)) * 100 / h,
+    high: (water + horizon * (shallow ? .075 : .115)) * 100 / h,
+    foam: tint("#ffedc9", "#d8c3ee"),
+    fur: tint("#925746", "#9a7892"),
+  };
 }
+
+// Only this small, transparent sprite layer repaints during a leap.
+function seaLions(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer = 0;
+  let frame = 0;
+  let bay: ReturnType<typeof draw> | undefined;
+  let previous = -1;
+  const random = (low: number, high: number) => low + Math.random() * (high - low);
+
+  const body = new Path2D("M-10 2l-7 -1 3 4 -2 3 7 -3Q-3 8 5 3L10 -2L15 -3L15 -6L12 -7Q9 -13 5 -6Q-5 -7 -10 2");
+  const highlight = new Path2D("M-11 4Q-5 -7 5 -5L8 -8L12 -7L10 -4L6 -2Q-2 -3 -11 4");
+  const flipper = new Path2D("M3 0Q1 7 -7 9L-2 1Z");
+  function splash(x: number, t: number) {
+    if (t < 0 || t >= 1) return;
+    ctx.fillStyle = bay!.foam;
+    ctx.globalAlpha = 1 - t * t;
+    for (const sign of [-1, 1]) {
+      ctx.fillRect(x + sign * Math.round(3 + 10 * t) - 4, 39, 8, 1);
+      ctx.fillRect(x + sign * Math.round(4 + 7 * t) - 2, 41, 4, 1);
+      for (let i = 0; i < 4; i++) {
+        const rise = (5 + i * 3) * 4 * t * (1 - t);
+        ctx.fillRect(x + sign * Math.round((16 - i * 4) * t), 38 - Math.round(rise), 2, 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function leap() {
+    if (!bay) return;
+    const spots = bay.spots.filter((_, i) => i !== previous);
+    const spot = spots[Math.floor(Math.random() * spots.length)];
+    previous = bay.spots.indexOf(spot);
+    const width = Math.min(spot[1] - spot[0], bay.maxWidth) * random(.88, 1);
+    canvas.style.width = width + "%";
+    canvas.style.left = random(spot[0], spot[1] - width) + "%";
+    canvas.style.top = random(bay.low, bay.high) + "%";
+    canvas.style.transform = Math.random() < .5 ? "scaleX(-1)" : "none";
+    const duration = random(1000, 1450);
+    const height = random(22, 30);
+    const start = performance.now();
+
+    function animate(now: number) {
+      const t = (now - start) / duration;
+      ctx.clearRect(0, 0, 100, 44);
+      if (t >= 1.42) {
+        timer = window.setTimeout(leap, random(2200, 6700));
+        return;
+      }
+      if (t <= 1) {
+        const x = Math.round(15 + 70 * t);
+        const y = Math.round(52 - 4 * (height + 13) * t * (1 - t));
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, 100, 39);
+        ctx.clip();
+        ctx.translate(x, y);
+        ctx.rotate(Math.atan2(4 * (height + 13) * (2 * t - 1), 70));
+        // Paired hind flippers, arched back, muzzle and a sweeping foreflipper.
+        ctx.fillStyle = "#261d2d";
+        ctx.fill(body);
+        ctx.fillStyle = bay!.fur;
+        ctx.fill(highlight);
+        ctx.fillStyle = "#21192b";
+        ctx.fillRect(10, -7, 2, 2);
+        ctx.fillRect(14, -6, 2, 2);
+        ctx.rotate(.4 * Math.sin(t * Math.PI * 2));
+        ctx.fill(flipper);
+        ctx.restore();
+      }
+      splash(21, (t - .06) / .44);
+      splash(79, (t - .89) / .53);
+      frame = requestAnimationFrame(animate);
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    ctx.clearRect(0, 0, 100, 44);
+  }
+  function restart() {
+    stop();
+    if (!motion.matches && !document.hidden && bay)
+      timer = window.setTimeout(leap, random(900, 2300));
+  }
+  motion.addEventListener("change", restart);
+  document.addEventListener("visibilitychange", restart);
+  return {
+    update(next: ReturnType<typeof draw>) {
+      const resized = next.w !== bay?.w || next.h !== bay?.h;
+      bay = next;
+      if (resized) restart();
+    },
+    dispose() {
+      stop();
+      motion.removeEventListener("change", restart);
+      document.removeEventListener("visibilitychange", restart);
+    },
+  };
+}
+
 
 // Draw vertical pixel strips so the shell, switches and foot share a bowed profile.
 function cabinet(room: HTMLElement, canvas: HTMLCanvasElement) {
@@ -512,10 +632,41 @@ function cabinet(room: HTMLElement, canvas: HTMLCanvasElement) {
   }
 }
 
+// Inverse map for the bowed tube. Red and green encode horizontal and
+// vertical sampling offsets. The center stays flat for legible type.
+let tubeMap: string | undefined;
+function glassMap() {
+  if (tubeMap) return tubeMap;
+  const canvas = document.createElement("canvas");
+  const w = canvas.width = 480;
+  const h = canvas.height = 351;
+  const ctx = canvas.getContext("2d")!;
+  const pixels = ctx.createImageData(w, h);
+  for (let row = 0; row < h; row++) {
+    const y = (2 * row + 1) / h - 1;
+    for (let col = 0; col < w; col++) {
+      const x = (2 * col + 1) / w - 1;
+      const i = (row * w + col) * 4;
+      pixels.data[i] = 127.5 * (1 + 0.48 * x * y * y);
+      pixels.data[i + 1] = 127.5 * (1 + y * x * x);
+      pixels.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  tubeMap = canvas.toDataURL();
+  return tubeMap;
+}
+
 export function mountRoom(room: HTMLElement) {
   const pick = <T extends HTMLElement>(selector: string) =>
     room.querySelector<T>(selector)!;
   const canvas = pick<HTMLCanvasElement>("canvas");
+  const wildlife = seaLions(pick<HTMLCanvasElement>(".sea-lions"));
+  const screen = pick(".crt");
+  const map = room.querySelector<SVGFEImageElement>("#tube-warp feImage")!;
+  const warp = room.querySelector<SVGFEDisplacementMapElement>("#tube-warp feDisplacementMap")!;
+  screen.style.filter = "url(#tube-warp)";
+  map.setAttribute("href", glassMap());
   const time = pick("time");
   const dial = pick(".dial");
   const reset = pick(".live");
@@ -553,7 +704,7 @@ export function mountRoom(room: HTMLElement) {
     pick(".minute").setAttribute("transform", `rotate(${m * 6} 24 24)`);
     reset.hidden = preview === undefined;
     pick(".desk-clock span").hidden = !reset.hidden;
-    draw(room, canvas, light);
+    wildlife.update(draw(room, canvas, light));
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
@@ -611,7 +762,10 @@ export function mountRoom(room: HTMLElement) {
     event.preventDefault();
     schedule();
   };
-  const observer = new ResizeObserver(schedule);
+  const observer = new ResizeObserver(() => {
+    warp.setAttribute("scale", String(screen.clientHeight * 0.135));
+    schedule();
+  });
   observer.observe(room);
   let clock: number;
   function tick() {
@@ -620,94 +774,59 @@ export function mountRoom(room: HTMLElement) {
   }
   tick();
 
-  const start = pick(".start"),
-    welcome = pick(".welcome"),
-    demo = pick(".sequencer");
-  const back = pick(".back"),
-    play = pick(".play"),
-    pads = pick(".pads");
-  const notes = [523.25, 440, 392, 329.63, 261.63];
-  const pattern = [4, 3, 2, 1, 0, 2, 1, 3];
-  const keys = Array.from({ length: 40 }, (_, i) => {
-    const key = document.createElement("button");
-    key.setAttribute(
-      "aria-label",
-      ["C5", "A4", "G4", "E4", "C4"][Math.floor(i / 8)] +
-        ", step " +
-        ((i % 8) + 1),
-    );
-    key.onclick = () =>
-      key.setAttribute(
-        "aria-pressed",
-        String(key.getAttribute("aria-pressed") !== "true"),
-      );
-    pads.append(key);
-    return key;
-  });
-  function fill(clear = false) {
-    keys.forEach((key, i) =>
-      key.setAttribute(
-        "aria-pressed",
-        String(!clear && pattern[i % 8] === Math.floor(i / 8)),
-      ),
-    );
+  const welcome = pick(".welcome");
+  const conversation = pick(".conversation");
+  const messages = pick(".messages");
+  const form = pick<HTMLFormElement>(".ask");
+  const input = pick<HTMLInputElement>(".ask input");
+  const suggestions = pick(".suggestions");
+
+  // Local UI preview. Only the two suggested questions have authored answers.
+  function showTurn(question: string, example?: string) {
+    welcome.hidden = suggestions.hidden = true;
+    conversation.hidden = false;
+    const turn = document.createElement("div");
+    const prompt = document.createElement("strong");
+    prompt.textContent = question;
+    const answer = document.createElement("div");
+    answer.textContent = example ??
+      "Live answers are coming soon. You can explore my work or read my résumé in the meantime.";
+    const source = document.createElement("a");
+    source.href = "resume.pdf";
+    source.textContent = "Résumé";
+    source.target = "_blank";
+    source.rel = "noopener";
+    turn.append(prompt, answer, source);
+    messages.append(turn);
+    input.value = "";
+    input.placeholder = "Ask a follow-up…";
+    messages.scrollTop = turn.offsetTop;
+    messages.focus({ preventScroll: true });
   }
-  fill();
-  pick(".clear").onclick = () => fill(true);
-  pick(".reset-loop").onclick = () => fill();
-  let audio: AudioContext | undefined;
-  let timer: number | undefined;
-  function stop() {
-    clearInterval(timer);
-    timer = undefined;
-    keys.forEach((key) => key.classList.remove("beat"));
-    play.textContent = "▶ Play";
-    void audio?.close();
-    audio = undefined;
+
+  form.hidden = false;
+  form.onsubmit = event => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (question) showTurn(question);
+    else input.focus();
+  };
+  for (const button of suggestions.querySelectorAll("button")) {
+    button.hidden = false;
+    button.onclick = () => showTurn(button.value, button.dataset.answer);
   }
-  play.onclick = () => {
-    if (timer !== undefined) return stop();
-    const ctx = (audio = new AudioContext());
-    void ctx.resume();
-    let step = 0;
-    function tick() {
-      keys.forEach((key, i) => {
-        key.classList.toggle("beat", i % 8 === step);
-        if (i % 8 !== step || key.getAttribute("aria-pressed") !== "true")
-          return;
-        const osc = ctx.createOscillator(),
-          gain = ctx.createGain(),
-          t = ctx.currentTime;
-        osc.frequency.value = notes[Math.floor(i / 8)];
-        gain.gain.setValueAtTime(0, t);
-        gain.gain.linearRampToValueAtTime(0.09, t + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.68);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start();
-        osc.stop(t + 0.7);
-      });
-      step = (step + 1) % 8;
-    }
-    play.textContent = "■ Stop";
-    tick();
-    timer = window.setInterval(tick, 265);
-  };
-  start.hidden = false;
-  start.onclick = () => {
-    welcome.hidden = true;
-    demo.hidden = false;
-    back.focus();
-  };
-  back.onclick = () => {
-    stop();
-    demo.hidden = true;
-    welcome.hidden = false;
-    start.focus();
+  pick(".back").onclick = () => {
+    messages.replaceChildren();
+    input.value = "";
+    input.placeholder = "Ask about my work…";
+    welcome.hidden = suggestions.hidden = false;
+    conversation.hidden = true;
+    input.focus({ preventScroll: true });
   };
   return () => {
+    wildlife.dispose();
     observer.disconnect();
     clearTimeout(clock);
     cancelAnimationFrame(frame);
-    stop();
   };
 }

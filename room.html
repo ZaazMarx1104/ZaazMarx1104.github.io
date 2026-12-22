@@ -1,5 +1,6 @@
 <div class="room">
   <canvas class="scenery" aria-hidden="true"></canvas>
+  <canvas class="sea-lions" width="100" height="44" aria-hidden="true"></canvas>
   <div class="bridge-traffic" aria-hidden="true">
     <svg viewBox="0 0 10 5" shape-rendering="crispEdges">
       <g id="road-car">
@@ -20,6 +21,10 @@
       <clipPath id="tube" clipPathUnits="objectBoundingBox">
         <path d="M.04 .068 Q.5 -.068 .96 .068 Q1.04 .5 .96 .932 Q.5 1.068 .04 .932 Q-.04 .5 .04 .068Z"/>
       </clipPath>
+      <filter id="tube-warp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage preserveAspectRatio="none" result="offsets"/>
+        <feDisplacementMap in="SourceGraphic" in2="offsets" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+      </filter>
     </svg>
     <div class="bezel">
       <section class="crt" aria-label="Desktop">
@@ -45,13 +50,28 @@
             <path fill="#ffe0a6" d="M13 10h2v6h-2zM48 10h2v6h-2z"/>
           </svg>
           <h1>{{name}}</h1>
-          <p>Product engineer &amp; musician</p>
-          <div class="launch"><button class="start" hidden>▶ &nbsp;Play demo</button><a href="work/">My work ↗</a></div>
         </div>
-        <div class="sequencer" hidden>
-          <div class="tools"><button class="back">← Desktop</button><strong>Music box</strong></div>
-          <div class="pads" role="group" aria-label="Toggle notes"></div>
-          <div class="tools"><button class="play">▶ Play</button><button class="clear">Clear</button><button class="reset-loop">Restore</button></div>
+        <div class="conversation" hidden>
+          <div class="chat-bar">
+            <button type="button" class="back">← Home</button>
+            <span>Chat preview</span>
+          </div>
+          <div class="messages" role="log" aria-label="Conversation" tabindex="0"></div>
+        </div>
+        <form class="ask" hidden autocomplete="off">
+          <div class="composer">
+            <input aria-label="Ask about my work" placeholder="Ask about my work…" maxlength="400" enterkeyhint="send" required>
+            <button type="submit" aria-label="Send question">
+              <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+                <path fill="currentColor" d="M7 1h2v2h2v2h2v2h2v2h-3V7h-2V5H9v10H7V5H6v2H4v2H1V7h2V5h2V3h2z"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="suggestions">
+          <button type="button" hidden value="Where has Aetazaz worked?" data-answer="Aetazaz is a founding product manager at WRTH in San Francisco. He previously worked on classroom technology at OneScreen Solutions.">Experience</button>
+          <button type="button" hidden value="What AI projects has he built?" data-answer="At WRTH, Aetazaz built Oracle, an AI pricing engine that cut pricing time from 20 minutes to under a minute per item. He also co-founded Pressday, where AI agents handle operations for independent artists.">AI projects</button>
+          <a href="work/">My work <svg width=".8em" height=".8em" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M2 0h6v6H6V3L1 8 0 7l5-5H2z"/></svg></a>
         </div>
       </section>
     </div>
