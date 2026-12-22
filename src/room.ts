@@ -283,7 +283,25 @@ function draw(
   }
   jamb(margin - 5, 9);
   jamb(w - margin - 4, 9);
-  for (const x of [0.296, 0.5, 0.715]) jamb(w * x - 2, 5);
+  const posts = [0.296, 0.5, 0.715].map(x => round(w * x - 2));
+  for (const x of posts) jamb(x, 5);
+
+  // Clip the moving sprites to the gaps in the window, behind the monitor.
+  const traffic = room.querySelector<HTMLElement>(".bridge-traffic")!;
+  const start = margin + 4;
+  // Keep the crossing duration tied to the visible road on wide screens.
+  const pcWidth = room.querySelector<HTMLElement>(".pc")!.offsetWidth / pixel;
+  const end = tall ? right + span : Math.min(right + span, (w - pcWidth) / 2);
+  const pct = (x: number) => (x - start) * 100 / (end - start) + "%";
+  const gaps = posts.filter(x => x < end).map(x =>
+    `black ${pct(x)}, transparent ${pct(x)} ${pct(x + 5)}, black ${pct(x + 5)}`);
+  traffic.style.maskImage = gaps.length
+    ? `linear-gradient(to right, black, ${gaps.join(", ")}, black)`
+    : "none";
+  traffic.style.left = start * 100 / w + "%";
+  traffic.style.width = (end - start) * 100 / w + "%";
+  traffic.style.bottom = (h - deck - 2) * 100 / h + "%";
+  traffic.style.height = 7 * 100 / h + "%";
   for (const y of [
     0,
     tall ? pcTop * 0.12 : desk * 0.15,
@@ -357,26 +375,41 @@ function draw(
   box(pot - 12, base - 17, 24, 4, "#dc7f4d");
   box(pot - 7, base - 13, 10, 12, "#bd5938");
   // Articulated brass desk light.
-  const lamp = w * (tall ? 0.97 : 0.93),
-    bulbX = w * (tall ? 0.86 : 0.845),
-    bulbY = desk - (tall ? 34 : 63);
-  line(lamp, desk, lamp + 5, bulbY - 7, 4, ink);
-  line(lamp + 5, bulbY - 7, bulbX, bulbY - 19, 4, ink);
-  line(lamp + 6, bulbY - 6, bulbX, bulbY - 18, 1, "#e79955");
-  oval(lamp + 6, bulbY - 6, 5, 5, ink);
-  oval(lamp + 6, bulbY - 6, 2, 2, edge);
+  const toggle = room.querySelector<HTMLButtonElement>(".desk-lamp")!;
+  const lit = toggle.getAttribute("aria-pressed") === "true";
+  const lamp = round(w * (tall ? 0.97 : 0.93));
+  // Lift the shade above the CRT when the desk is narrow.
+  const lampScale = tall ? Math.min(0.85, w / 300) : 1;
+  const bulbX = round(w * (tall ? 0.855 : 0.845));
+  const bulbY = tall && pcWidth > w * 0.55
+    ? round(pcTop - pcWidth * 0.089 - 9)
+    : desk - 63;
+  const joint = bulbY - round(7 * lampScale);
+  const shadeTop = bulbY - round(19 * lampScale);
+  const pivot = lamp + (tall ? 0 : 5);
+  line(lamp, desk, pivot, joint, 4, ink);
+  line(pivot, joint, bulbX, shadeTop, 4, ink);
+  line(pivot + 1, joint + 1, bulbX, shadeTop + 1, 1, "#e79955");
+  oval(pivot + 1, joint + 1, 5, 5, ink);
+  oval(pivot + 1, joint + 1, 2, 2, edge);
   oval(lamp, desk, 14, 3, ink);
-  glow(bulbX, bulbY + 8, 56, tint("#ffb34c40", "#ffb34cc0"));
-  for (let i = 0; i < 16; i++)
-    box(
-      bulbX - 6 - i,
-      bulbY - 16 + i,
-      12 + i * 2,
-      1,
-      i < 3 ? "#d79752" : "#2a4140",
-    );
-  box(bulbX - 22, bulbY, 44, 2, "#ffcb79");
-  oval(bulbX, bulbY + 2, 5, 3, "#fff2ad");
+  if (lit) {
+    glow(bulbX, bulbY + 8, 56 * lampScale, tint("#ffb34c65", "#ffb34cda"));
+    glow(bulbX, desk + 8, 49 * lampScale, tint("#ffbe6535", "#ffb35188"));
+  }
+  const radius = round(22 * lampScale);
+  const height = round(16 * lampScale);
+  for (let i = 0; i < height; i++) {
+    const halfWidth = radius - height + i;
+    box(bulbX - halfWidth, bulbY - height + i, halfWidth * 2, 1,
+      i < 3 ? "#d79752" : lit ? "#2a4140" : "#1d3034");
+  }
+  box(bulbX - radius, bulbY, radius * 2, 2, lit ? "#ffcb79" : "#865648");
+  oval(bulbX, bulbY + 2, round(5 * lampScale), 3, lit ? "#fff2ad" : "#73616b");
+  toggle.style.left = bulbX * 100 / w + "%";
+  toggle.style.top = (bulbY - height / 2) * 100 / h + "%";
+  toggle.style.width = radius * 200 / w + "%";
+  toggle.style.height = (height + 14) * 100 / h + "%";
   const kw = round(Math.min(w * (tall ? 0.54 : 0.34), h * 0.58)),
     kh = round(kw * 0.17),
     ky = round(h * (tall ? 0.886 : 0.855));
@@ -506,6 +539,8 @@ export function mountRoom(room: HTMLElement) {
     const h = date.getUTCHours(), m = date.getUTCMinutes();
     const minute = h * 60 + m;
     const light = lighting(minute / 60);
+    const cast = (1 - 2 * light.progress) * Math.min(1, light.altitude * 5);
+    room.style.setProperty("--cast", `${cast * (light.moon ? 2 : 7)}px`);
     room.style.setProperty("--shell", light.tint("#efc995", "#c9a78f"));
     room.style.setProperty("--shade", light.tint("#a16a51", "#745064"));
     cabinet(room, pick<HTMLCanvasElement>(".cabinet"));
@@ -523,6 +558,11 @@ export function mountRoom(room: HTMLElement) {
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
+  const lamp = pick(".desk-lamp");
+  lamp.onclick = () => {
+    lamp.setAttribute("aria-pressed", String(lamp.getAttribute("aria-pressed") !== "true"));
+    schedule();
+  };
   function angle(event: PointerEvent) {
     const r = dial.getBoundingClientRect();
     const x = event.clientX - r.left - r.width / 2;

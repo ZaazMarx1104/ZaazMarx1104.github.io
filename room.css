@@ -188,23 +188,26 @@ body:has(.room) :is(.site-header, .site-footer),
   bottom: var(--y);
   transform: translateX(-50%);
   text-align: center;
+  min-height: 44px;
+  display: flex;
+  align-items: end;
 }
 .objects svg {
   width: 100%;
   display: block;
   shape-rendering: crispEdges;
-  filter: drop-shadow(0 5px 2px #210f20a0);
-  transition: transform 0.2s;
+  filter: drop-shadow(0 2px 0 #261021ac)
+    drop-shadow(var(--cast) var(--depth, 4px) 3px #200f2199);
 }
 .objects a:is(:hover, :focus-visible) svg {
-  transform: translateY(-6%);
-  filter: drop-shadow(0 0 9px #ffbc6b99);
+  transform: translateY(-5%);
+  filter: drop-shadow(0 0 8px #ffbc6b99);
 }
 .objects span {
   white-space: nowrap;
   position: absolute;
   left: 50%;
-  top: calc(100% + 5px);
+  top: calc(100% + 4px);
   transform: translateX(-50%);
   font-size: clamp(10px, 0.86vw, 15px);
   background: #231325da;
@@ -212,30 +215,44 @@ body:has(.room) :is(.site-header, .site-footer),
   padding: 0.25em 0.55em;
   border-radius: 3px;
 }
+@media (hover: hover) and (pointer: fine) {
+  .desk-clock:not(:hover, :focus-within) span,
+  .objects a:not(:hover, :focus-visible) span {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .objects svg, .objects span { transition: transform 160ms, opacity 160ms; }
+}
 .tape {
-  --w: min(14vw, 23vh);
+  --w: min(13vw, 20svh);
   --x: 10%;
-  --y: 22%;
+  --y: 23%;
+  --depth: 7px;
 }
 .journal {
-  --w: min(13vw, 21vh);
-  --x: 17%;
-  --y: 7%;
+  --w: min(16vw, 24svh);
+  --x: 16%;
+  --y: 6%;
 }
 .snapshots {
-  --w: min(8vw, 13.5vh);
-  --x: 81%;
-  --y: 24%;
+  --w: min(10vw, 16svh);
+  --x: 79.5%;
+  --y: 19%;
+  --depth: 2px;
 }
 .letter-link {
-  --w: min(11vw, 17vh);
-  --x: 85%;
-  --y: 7%;
+  --w: min(13vw, 20svh);
+  --x: 86%;
+  --y: 6%;
+  --depth: 2px;
 }
 .cup {
-  --w: min(7vw, 11vh);
-  --x: 94%;
-  --y: 19%;
+  --w: min(8vw, 13svh);
+  --x: 91%;
+  --y: 22.5%;
+  --depth: 7px;
 }
 .sequencer:not([hidden]) {
   display: flex;
@@ -274,37 +291,14 @@ body:has(.room) :is(.site-header, .site-footer),
   .pc {
     bottom: 36%;
   }
-  .objects {
-    position: absolute;
-    inset: 70% 1% auto;
-    display: flex;
-    justify-content: space-around;
-    align-items: end;
-    height: 10%;
-  }
-  .objects a {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    width: 19%;
-    transform: none;
-  }
-  .objects svg {
-    height: min(12vw, 8svh);
-    width: 100%;
-  }
+  .tape { --w: min(23vw, 12svh); --x: 12.5%; --y: 24.5%; }
+  .journal { --w: min(29vw, 15svh); --x: 32%; --y: 15.5%; }
+  .snapshots { --w: min(20vw, 11svh); --x: 58%; --y: 21%; }
+  .cup { --w: min(16vw, 9svh); --x: 88%; --y: 25.5%; }
+  .letter-link { --w: min(23vw, 13svh); --x: 82%; --y: 15.5%; }
   .objects span {
     font: 600 clamp(10px, 2.6vw, 14px)/1.25 var(--body);
     padding: 0.2em 0.32em;
-  }
-  .journal {
-    order: -1;
-  }
-  .snapshots {
-    order: 1;
-  }
-  .letter-link {
-    order: 2;
   }
   .room .tools button {
     padding: 1.5cqw 2cqw;
@@ -375,4 +369,50 @@ body:has(.room) :is(.site-header, .site-footer),
   .system { letter-spacing: 0; padding-inline: 8%; }
   .system b { font-size: 0; }
   .system b::after { content: "✦ OS"; font-size: 10px; }
+}
+@media (min-aspect-ratio: 121/100) and (max-height: 540px) {
+  .desk-clock { bottom: 24%; }
+  .desk-clock span, .desk-clock .live { top: 100%; font-size: 9px; }
+  .journal { --x: 13%; --w: min(15vw, 21svh); }
+  .snapshots { --y: 21%; }
+  .letter-link { --x: 88%; --w: min(12vw, 18svh); }
+}
+
+.desk-lamp {
+  z-index: 1;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+}
+.bridge-traffic {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bridge-traffic svg {
+  position: absolute;
+  height: 71.43%;
+  width: auto;
+  color: #ffe095;
+  --entry: 0%;
+  --exit: 100%;
+  animation: crossing 6s linear infinite;
+}
+.bridge-traffic svg + svg {
+  bottom: 0;
+  color: #64aaa8;
+  --entry: 100%;
+  --exit: 0%;
+}
+@keyframes crossing {
+  /* Both lanes travel for 3.5s of each 6s cycle, then stay offscreen. */
+  from { left: var(--entry); transform: translateX(calc(-1 * var(--exit))); }
+  58.333333%, to { left: var(--exit); transform: translateX(calc(-1 * var(--entry))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bridge-traffic svg {
+    animation-play-state: paused;
+    animation-delay: -0.65s;
+  }
 }
