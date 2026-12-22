@@ -1,0 +1,85 @@
+<div class="room">
+  <canvas class="scenery" aria-hidden="true"></canvas>
+  <div class="pc">
+    <canvas class="cabinet" width="180" height="170" aria-hidden="true"></canvas>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <clipPath id="tube" clipPathUnits="objectBoundingBox">
+        <path d="M.04 .068 Q.5 -.068 .96 .068 Q1.04 .5 .96 .932 Q.5 1.068 .04 .932 Q-.04 .5 .04 .068Z"/>
+      </clipPath>
+    </svg>
+    <div class="bezel">
+      <section class="crt" aria-label="Desktop">
+        <div class="system"><b>✦ &nbsp;Siddiqi OS</b><time></time></div>
+        <div class="welcome">
+          <svg viewBox="0 0 64 37" class="buddy" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="#fbd89a" d="M8 5h2v3h3v2h-3v3H8v-3H5V8h3zM54 17h2v3h3v2h-3v3h-2v-3h-3v-2h3zM48 3h2v2h-2zM13 23h2v2h-2z"/>
+            <path fill="#efac83" d="M19 5h26v21h-2v3H21v-3h-2zM17 31h30v4H17z"/>
+            <path fill="#ffe5b6" d="M20 3h23v23H20zM18 30h27v3H18z"/>
+            <path fill="#38223b" d="M22 5h19v14H22zM33 22h7v2h-7zM21 31h17v1H21z"/>
+            <path class="eyes" fill="#ffca7a" d="M26 9h2v5h-2zM35 9h2v5h-2z"/>
+            <path fill="#ffca7a" d="M30 14h3v1h-3z"/><path fill="#db7459" d="M23 22h3v2h-3z"/>
+          </svg>
+          <h1>{{name}}</h1>
+          <p>Product engineer &amp; musician</p>
+          <div class="launch"><button class="start" hidden>▶ &nbsp;Play demo</button><a href="work/">My work ↗</a></div>
+        </div>
+        <div class="sequencer" hidden>
+          <div class="tools"><button class="back">← Desktop</button><strong>Music box</strong></div>
+          <div class="pads" role="group" aria-label="Toggle notes"></div>
+          <div class="tools"><button class="play">▶ Play</button><button class="clear">Clear</button><button class="reset-loop">Restore</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <nav class="objects" aria-label="Desk">
+    <a class="tape" href="songbook/">
+      <svg viewBox="0 0 88 54" aria-hidden="true">
+        <path fill="#211727" d="M0 9h88v43H0zM10 2h68v8H10z"/>
+        <path fill="#a46c59" d="M12 4h64v5H12zM3 11h82v37H3z"/>
+        <path fill="#432938" d="M5 14h78v32H5z"/>
+        <path fill="#e9b688" d="M9 17h37v26H9z"/>
+        <path fill="#e56f49" d="M9 17h37v7H9z"/>
+        <path fill="#2a1b29" d="M13 25h29v10H13zM16 39h23v4H16z"/>
+        <g fill="#f5cc96"><circle cx="19" cy="30" r="4"/><circle cx="36" cy="30" r="4"/></g>
+        <path stroke="#130f22" stroke-width="2" d="M19 28v4m17-4v4M52 17v26m4-26v26m4-26v26m4-26v26m4-26v26m4-26v26m4-26v26"/>
+        <path fill="#ffe49d" d="M10 7h7v3h-7zm9 0h7v3h-7zm9 0h7v3h-7z"/><path fill="#f44d37" d="M37 6h7v4h-7z"/>
+      </svg><span>Songbook</span>
+    </a>
+    <a class="journal" href="field-notes/">
+      <svg viewBox="0 0 86 47" aria-hidden="true">
+        <path fill="#2b1822" d="M2 29L24 6l60 7-19 32L2 37z"/>
+        <path fill="#e9bc8b" d="M4 27l60 8 17-20v7L64 42 4 34z"/>
+        <path fill="#843e39" d="M1 27L24 1l60 8-20 28z"/>
+        <path fill="#b5533b" d="M10 26L30 4l50 6-17 24z"/>
+        <path stroke="#f7c783" stroke-width="2" d="M35 14l25 4m-24 0 17 3"/><path fill="#fdcc60" d="M20 35l6 1-6 8-2-3-5 1z"/>
+        <path stroke="#342234" stroke-width="3" d="M45 3l36 26"/><path stroke="#ffdf92" stroke-width="2" d="M45 3l6 4m26 19 4 3"/>
+      </svg><span>Field notes</span>
+    </a>
+    <a class="snapshots" href="inspirations/">
+      <svg viewBox="0 0 66 69" aria-hidden="true">
+        <path fill="#402439" d="M0 10h66v57H0z"/>
+        <g transform="rotate(-9 33 36)">
+          <path fill="#ffe6bd" d="M9 5h48v56H9z"/><path fill="#664061" d="M13 9h40v40H13z"/>
+          <path fill="#e57656" d="M13 25h40v24H13z"/><circle cx="39" cy="26" r="7" fill="#ffcf76"/>
+          <path fill="#301d35" d="M13 41l9-10 10 7 10-4 11 8v7H13zM19 19h2v30h-2zM13 23h40v1H13z"/>
+        </g>
+        <path fill="#d5a25c" d="M28 1h16v7H28z"/>
+      </svg><span>Inspirations</span>
+    </a>
+    <a class="letter-link" href="contact/">
+      <svg viewBox="0 0 70 43" aria-hidden="true">
+        <path fill="#9e594a" d="M1 3h68v39H1z"/><path fill="#e6a978" d="M1 1h68v38H1z"/>
+        <path fill="#ffd9a0" d="M1 39l34-23 34 23z"/><path fill="#ae6549" d="M1 2l34 26L69 2z"/><path fill="#ffebba" d="M1 1l34 23L69 1z"/>
+        <circle fill="#9b342e" cx="35" cy="23" r="7"/><circle fill="#ce5233" cx="34" cy="22" r="5"/>
+      </svg><span>Contact</span>
+    </a>
+    <a class="cup" href="about/">
+      <svg viewBox="0 0 56 54" aria-hidden="true">
+        <path fill="#c78557" d="M34 12h17v4h4v17h-4v4H36v-6h12V18H34z"/>
+        <path fill="#d79662" d="M3 8h38v35h-4v4H7v-4H3z"/><path fill="#ffce91" d="M5 10h29v32H9v-3H5z"/>
+        <ellipse cx="22" cy="9" rx="19" ry="5" fill="#ffe4b0"/><ellipse cx="22" cy="10" rx="16" ry="3" fill="#512b29"/>
+        <path fill="#99513c" d="M15 21h4v3h4v-3h4v7h-3v3h-6v-3h-3z"/>
+      </svg><span>About</span>
+    </a>
+  </nav>
+</div>

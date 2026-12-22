@@ -22,7 +22,8 @@ ROOT = Path(__file__).parent
 CONTENT = ROOT / "content"
 STATIC = ROOT / "static"
 JS_BUILD = ROOT / "build" / "js"
-DIST = ROOT / "dist"
+ROOM = "--cinema" not in sys.argv
+DIST = ROOT / ("dist-room" if "--room" in sys.argv else "dist")
 
 YOUTUBE_ID = re.compile(
     r"(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})"
@@ -811,7 +812,13 @@ def main() -> int:
     write(DIST / "styles.css", theme_css((STATIC / "styles.css").read_text(encoding="utf-8")))
 
     menu = menu_pages(site, data)
-    routes = {"": render_index(site)}
+    home = render_index(site)
+    if ROOM:
+        layout = (ROOT / "room.html").read_text(encoding="utf-8")
+        home = home._replace(view=View(layout.replace("{{name}}", e(site["name"]))))
+        with (DIST / "styles.css").open("a", encoding="utf-8") as css:
+            css.write((ROOT / "room.css").read_text(encoding="utf-8"))
+    routes = {"": home}
     for slug, entry in menu.items():
         routes[f"{slug}/"] = Route(
             f'{entry.label} | {site["name"]}', f'{entry.label} — {site["description"]}', entry.view

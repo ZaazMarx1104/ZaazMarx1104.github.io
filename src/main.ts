@@ -89,10 +89,14 @@ function setupTocHighlight(): IntersectionObserver | undefined {
 }
 let toc: IntersectionObserver | undefined;
 
-let disposeCinema: (() => void) | undefined;
+let disposeHome: (() => void) | undefined;
 function enhanceContent(): void {
-  disposeCinema?.();
-  disposeCinema = mountCinema();
+  disposeHome?.();
+  disposeHome = mountCinema();
+  const room = document.querySelector<HTMLElement>(".room");
+  if (room) void import("./room.js").then(({ mountRoom }) => {
+    if (room.isConnected) disposeHome = mountRoom(room);
+  });
   toc?.disconnect();
   setupCopyButtons();
   setupYouTube();
