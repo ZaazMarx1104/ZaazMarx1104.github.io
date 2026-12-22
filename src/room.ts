@@ -7,22 +7,41 @@ const skies = {
   night: ["#110f2a", "#392951", "#a65468", "#39223f", "#211933"],
 };
 
-function phase(hour: number) {
-  return hour < 5 || hour >= 21
-    ? "night"
-    : hour < 8
-      ? "dawn"
-      : hour < 16
-        ? "day"
-        : hour < 19
-          ? "golden"
-          : "dusk";
+// Local wall time drives an illustrated 12-hour arc. Matching endpoints
+// keep both the sky and indoor lighting continuous across midnight.
+const stops: [number, keyof typeof skies, number][] = [
+  [0, "night", 1], [4.5, "night", 1], [6, "dawn", 0.5],
+  [9, "day", 0], [14, "day", 0], [17.5, "golden", 0.12],
+  [18.75, "dusk", 0.7], [20, "night", 1], [24, "night", 1],
+];
+
+function mix(a: string, b: string, t: number) {
+  return "#" + a.slice(1).replace(/../g, (pair, i) => {
+    const start = parseInt(pair, 16);
+    const end = parseInt(b.slice(i + 1, i + 3), 16);
+    return Math.round(start + (end - start) * t).toString(16).padStart(2, "0");
+  });
+}
+
+function lighting(hour: number) {
+  const i = stops.findIndex(([at]) => at > hour);
+  const [start, from, low] = stops[i - 1];
+  const [end, to, high] = stops[i];
+  const f = (hour - start) / (end - start);
+  const t = f * f * (3 - 2 * f);
+  const darkness = low + (high - low) * t;
+  const tint = (day: string, night: string) => mix(day, night, darkness);
+  const sky = skies[from].map((color, j) => mix(color, skies[to][j], t));
+  const moon = hour < 6 || hour >= 18;
+  const progress = ((hour + 6) % 12) / 12;
+  const altitude = Math.sin(Math.PI * progress);
+  return { sky, tint, darkness, moon, progress, altitude };
 }
 
 function draw(
   room: HTMLElement,
   canvas: HTMLCanvasElement,
-  light: keyof typeof skies,
+  light: ReturnType<typeof lighting>,
 ) {
   const pixel = Math.max(
     1.5,
@@ -35,12 +54,11 @@ function draw(
     (h * parseFloat(getComputedStyle(room).getPropertyValue("--desk"))) / 100,
   );
   const tall = desk < h * 0.65;
-  const [top, mid, skyline, far, near] = skies[light];
-  const night = light === "night",
-    dim = night || light === "dusk";
+  const { sky, tint, darkness, moon, progress, altitude } = light;
+  const [top, mid, skyline, far, near] = sky;
   const ink = "#241527",
-    wood = night ? "#482839" : "#71373a",
-    edge = dim ? "#92514c" : "#cb7550",
+    wood = tint("#71373a", "#482839"),
+    edge = tint("#cb7550", "#92514c"),
     honey = "#ffda84";
   const round = Math.round;
   let seed = 2463;
@@ -85,30 +103,34 @@ function draw(
     return g;
   }
   box(0, 0, w, desk, gradient(0, desk, [top, mid, skyline]));
+  c.globalAlpha = darkness;
   for (let i = 0; i < w * 0.37; i++) {
     const x = rand() * w,
       y = rand() * desk * 0.7;
-    if (dim || y < desk * 0.24) {
-      box(x, y, 1, 1, dim ? "#ffe9bdac" : "#ffecd94a");
-      if (dim && i % 12 === 0) {
-        box(x - 1, y, 3, 1, "#ffecc4a8");
-        box(x, y - 1, 1, 3, "#ffecc4a8");
-      }
+    box(x, y, 1, 1, "#ffe9bdac");
+    if (i % 12 === 0) {
+      box(x - 1, y, 3, 1, "#ffecc4a8");
+      box(x, y - 1, 1, 3, "#ffecc4a8");
     }
   }
+  c.globalAlpha = 1;
   const pcTop =
     (room.querySelector<HTMLElement>(".pc")!.getBoundingClientRect().top -
       room.getBoundingClientRect().top) /
     pixel;
   const horizon = tall ? pcTop : desk;
-  const sx = w * (tall ? 0.805 : 0.774);
-  const sy = tall
-    ? pcTop * (light === "night" ? 0.29 : 0.36)
-    : desk *
-      { dawn: 0.39, day: 0.29, golden: 0.37, dusk: 0.41, night: 0.3 }[light];
-  const sr = round(Math.min(horizon * 0.095, w * 0.055));
-  glow(sx, sy, sr * 3.7, night ? "#fff3cf61" : "#ffda70d9");
-  oval(sx, sy, sr, sr, night ? "#fff2d6" : "#fff4bd");
+  // Rise behind the bridge and set beyond downtown. Clear the CRT at noon.
+  const sx = w * (0.13 + 0.74 * progress);
+  const peak = tall ? horizon * 0.29 : Math.min(horizon * 0.21, pcTop * 0.32);
+  const sy = peak + (horizon * 0.7 - peak) * (1 - altitude) ** 2;
+  const sr = Math.max(2, round(Math.min(horizon * 0.09, w * 0.055, peak * 0.8)));
+  const visibility = Math.min(1, altitude * 5);
+  c.globalAlpha = visibility;
+  glow(sx, sy, sr * 3.7, moon ? "#fff3cf61" : "#ffda70d9");
+  oval(sx, sy, sr, sr, moon ? "#fff2d6" : "#fff4bd");
+  c.globalAlpha = 1;
+  const cloud = tint("#ffb58755", "#24163159");
+  const lining = tint("#ffe8a951", "#af66862a");
   for (let i = 0; i < w * 0.17; i++) {
     const x = rand() * w,
       y = desk * (0.18 + rand() * 0.57),
@@ -117,8 +139,8 @@ function draw(
       const thick = round(
         (2 + rand() * 2 + len * 0.075) * Math.sin((Math.PI * j) / len),
       );
-      box(x + j, y - thick, 3, thick, night ? "#24163159" : "#ffb58755");
-      box(x + j, y, 3, 1, night ? "#af66862a" : "#ffe8a951");
+      box(x + j, y - thick, 3, thick, cloud);
+      box(x + j, y, 3, 1, lining);
     }
   }
   // The bridge and skyline share one compressed panorama. On narrow screens
@@ -142,23 +164,23 @@ function draw(
     w,
     desk - water,
     gradient(water, desk, [
-      dim ? "#734060" : "#dc846f",
-      dim ? "#232441" : "#72516a",
+      tint("#dc846f", "#734060"),
+      tint("#72516a", "#232441"),
       near,
     ]),
   );
+  const glint = mix("#ffe39b00", moon ? "#eee1ff99" : "#ffe39bcc", visibility);
   for (let i = 0; i < w * 1.5; i++) {
     const x = rand() * w,
       y = water + rand() * (desk - water);
     const shine = Math.abs(x - sx) < sr * rand();
-    box(
-      x,
-      y,
-      1 + rand() * 7,
-      1,
-      shine ? "#ffe39bb0" : rand() > 0.5 ? "#ffad952f" : "#2a203341",
-    );
+    // Consume the same random numbers regardless of the reflection position.
+    const length = 1 + rand() * 7;
+    const ripple = rand() > 0.5 ? "#ffad952f" : "#2a203341";
+    box(x, y, length, 1, ripple);
+    if (shine) box(x, y, length, 1, glint);
   }
+  const windows = tint("#ffcc8833", honey + "ff");
   // Downtown, with a tapered Transamerica Pyramid and rounded Salesforce crown.
   for (let x = w * (tall ? 0.52 : 0.68); x < w;) {
     const width = round(3 + rand() * w * 0.019);
@@ -167,7 +189,7 @@ function draw(
     box(x, roof, 1, water - roof, edge);
     for (let j = roof + 2; j < water - 1; j += 3)
       for (let i = 2; i < width; i += 3)
-        if (rand() > 0.56) box(x + i, j, 1, 1, dim ? honey : "#ffcc8880");
+        if (rand() > 0.56) box(x + i, j, 1, 1, windows);
     x += width + 1;
   }
   const towerX = round(w * (tall ? 0.585 : 0.816)),
@@ -182,7 +204,7 @@ function draw(
       towerTop + i,
       half * 2 - 1,
       1,
-      dim ? "#ffe5bc" : "#f5ac82",
+      tint("#f5ac82", "#ffe5bc"),
     );
   for (let i = 7; i < water - towerTop; i += 3)
     box(towerX - half + 1, towerTop + i, half, 1, edge);
@@ -194,7 +216,7 @@ function draw(
       water - horizon * 0.28 + j,
       1,
       1,
-      dim ? "#cc8779" : "#ffcb94",
+      tint("#ffcb94", "#cc8779"),
     );
   }
   box(pyramidX, water - horizon * 0.28 - 3, 1, 4, honey);
@@ -203,8 +225,8 @@ function draw(
     right = round(w * (tall ? 0.438 : 0.226));
   const deck = water - round(horizon * 0.09),
     rise = round(horizon * 0.3);
-  const steel = night ? "#8a3e48" : "#b83825",
-    rim = dim ? "#fa8250" : "#ff8446";
+  const steel = tint("#b83825", "#8a3e48"),
+    rim = tint("#ff8446", "#fa8250");
   const span = right - left;
   for (let x = 0; x < right + span; x++) {
     const t = (x - left) / span;
@@ -214,7 +236,7 @@ function draw(
       box(x, y, 1, 2, steel);
       if ((x - left) % Math.max(3, round(span / 13)) === 0)
         box(x, y, 1, deck - y, steel);
-      if (dim && x % 5 === 0) box(x, y, 1, 1, honey);
+      if (x % 5 === 0) box(x, y, 1, 1, windows);
     }
   }
   for (const x of [left, right]) {
@@ -282,7 +304,7 @@ function draw(
     const y = point(x);
     box(x, y, 1, 4, ink);
     box(x - 1, y + 3, 3, 2, wood);
-    glow(x, y + 6, 12, "#ffae4390");
+    glow(x, y + 6, 12, tint("#ffae4320", "#ffae43b0"));
     box(x - 1, y + 5, 3, 3, "#fff1a9");
   }
   // Desk boards, grain and reflected light.
@@ -299,7 +321,7 @@ function draw(
     box(0, desk + (h - desk) * y, w, 1, "#261323aa");
     box(0, desk + (h - desk) * y + 1, w, 1, "#ffbd712e");
   }
-  glow(w * 0.5, desk, w * 0.25, "#ffa46659");
+  glow(sx, desk, w * 0.26, mix("#ffa46600", moon ? "#9484fd42" : "#ffb06799", visibility));
   // A leafy plant on the sill.
   const pot = w * (tall ? 0.04 : 0.12),
     base = desk - 7;
@@ -344,7 +366,7 @@ function draw(
   oval(lamp + 6, bulbY - 6, 5, 5, ink);
   oval(lamp + 6, bulbY - 6, 2, 2, edge);
   oval(lamp, desk, 14, 3, ink);
-  glow(bulbX, bulbY + 8, 56, "#ffb34caf");
+  glow(bulbX, bulbY + 8, 56, tint("#ffb34c40", "#ffb34cc0"));
   for (let i = 0; i < 16; i++)
     box(
       bulbX - 6 - i,
@@ -462,21 +484,101 @@ export function mountRoom(room: HTMLElement) {
     room.querySelector<T>(selector)!;
   const canvas = pick<HTMLCanvasElement>("canvas");
   const time = pick("time");
+  const dial = pick(".dial");
+  const reset = pick(".live");
+  const dateFormat = new Intl.DateTimeFormat("en-US", {
+    weekday: "short", month: "short", day: "numeric", timeZone: "UTC",
+  });
+  // Store the visitor's calendar fields on a uniform timeline so even a
+  // daylight-saving boundary takes one full rotation per twelve hours.
+  function localMinute() {
+    const d = new Date();
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()) / 60000;
+  }
+  let preview: number | undefined;
+  let pointer: number | undefined;
+  let previous = 0;
+  let position = 0;
+  let frame = 0;
   function paint() {
-    const now = new Date();
-    const light = phase(now.getHours());
-    room.dataset.phase = light;
+    frame = 0;
+    const date = new Date((preview ?? localMinute()) * 60000);
+    const h = date.getUTCHours(), m = date.getUTCMinutes();
+    const minute = h * 60 + m;
+    const light = lighting(minute / 60);
+    room.style.setProperty("--shell", light.tint("#efc995", "#c9a78f"));
+    room.style.setProperty("--shade", light.tint("#a16a51", "#745064"));
     cabinet(room, pick<HTMLCanvasElement>(".cabinet"));
-    time.textContent = now.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const stamp = `${dateFormat.format(date)} · ${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+    time.textContent = stamp;
+    time.setAttribute("datetime", date.toISOString().slice(0, 16));
+    dial.setAttribute("aria-valuenow", String(minute));
+    dial.setAttribute("aria-valuetext", stamp);
+    pick(".hour").setAttribute("transform", `rotate(${minute / 2} 24 24)`);
+    pick(".minute").setAttribute("transform", `rotate(${m * 6} 24 24)`);
+    reset.hidden = preview === undefined;
+    pick(".desk-clock span").hidden = !reset.hidden;
     draw(room, canvas, light);
   }
-  const observer = new ResizeObserver(paint);
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  function angle(event: PointerEvent) {
+    const r = dial.getBoundingClientRect();
+    const x = event.clientX - r.left - r.width / 2;
+    const y = event.clientY - r.top - r.height / 2;
+    return Math.hypot(x, y) < r.width * 0.07 ? undefined : Math.atan2(x, -y);
+  }
+  dial.onpointerdown = event => {
+    if (pointer !== undefined || event.button !== 0) return;
+    const start = angle(event);
+    pointer = event.pointerId;
+    dial.setPointerCapture(pointer);
+    position = preview ?? localMinute();
+    previous = start ?? (position % 720) * Math.PI / 360;
+  };
+  dial.onpointermove = event => {
+    if (pointer !== event.pointerId) return;
+    const current = angle(event);
+    if (current === undefined) return;
+    const delta = current - previous;
+    previous = current;
+    // Unwrap at six o'clock and preserve fractions across small movements.
+    position += Math.atan2(Math.sin(delta), Math.cos(delta)) * 360 / Math.PI;
+    preview = Math.round(position);
+    schedule();
+  };
+  dial.onlostpointercapture = () => { pointer = undefined; };
+  function resume() {
+    if (pointer !== undefined) dial.releasePointerCapture(pointer);
+    pointer = undefined;
+    preview = undefined;
+    dial.focus({preventScroll: true});
+    schedule();
+  }
+  reset.onclick = resume;
+  dial.onkeydown = event => {
+    if (event.key === "Escape") return resume();
+    const steps: Record<string, number> = {
+      ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 60, PageDown: -60,
+    };
+    const now = preview ?? localMinute();
+    const midnight = Math.floor(now / 1440) * 1440;
+    if (event.key === "Home") preview = midnight;
+    else if (event.key === "End") preview = midnight + 1439;
+    else if (Object.hasOwn(steps, event.key)) preview = now + steps[event.key];
+    else return;
+    event.preventDefault();
+    schedule();
+  };
+  const observer = new ResizeObserver(schedule);
   observer.observe(room);
-  paint();
-  const clock = window.setInterval(paint, 30000);
+  let clock: number;
+  function tick() {
+    if (preview === undefined && pointer === undefined) schedule();
+    clock = window.setTimeout(tick, 60000 - Date.now() % 60000);
+  }
+  tick();
 
   const start = pick(".start"),
     welcome = pick(".welcome"),
@@ -564,7 +666,8 @@ export function mountRoom(room: HTMLElement) {
   };
   return () => {
     observer.disconnect();
-    clearInterval(clock);
+    clearTimeout(clock);
+    cancelAnimationFrame(frame);
     stop();
   };
 }
