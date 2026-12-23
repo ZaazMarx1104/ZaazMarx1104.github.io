@@ -467,7 +467,7 @@ function draw(
 }
 
 // Only this small, transparent sprite layer repaints during a leap.
-function seaLions(canvas: HTMLCanvasElement) {
+function seaLions(canvas: HTMLCanvasElement, onLeap: (left: boolean) => void) {
   const ctx = canvas.getContext("2d")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let timer = 0;
@@ -504,6 +504,7 @@ function seaLions(canvas: HTMLCanvasElement) {
     canvas.style.left = random(spot[0], spot[1] - width) + "%";
     canvas.style.top = random(bay.low, bay.high) + "%";
     canvas.style.transform = Math.random() < .5 ? "scaleX(-1)" : "none";
+    onLeap(spot[0] < 50);
     const duration = random(1000, 1450);
     const height = random(22, 30);
     const start = performance.now();
@@ -573,6 +574,7 @@ function seaLions(canvas: HTMLCanvasElement) {
 // Draw vertical pixel strips so the shell, switches and foot share a bowed profile.
 function cabinet(room: HTMLElement, canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d")!;
+  const sleeping = !!room.querySelector(".crt[data-mode=sleep]");
   const style = getComputedStyle(room);
   const ink = style.getPropertyValue("--outline");
   const cream = style.getPropertyValue("--shell");
@@ -626,7 +628,7 @@ function cabinet(room: HTMLElement, canvas: HTMLCanvasElement) {
     if (x >= 150 && x < 155) {
       const edge = Math.abs(x - 152) === 2 ? 1 : 0;
       strip(y - 3 + edge, y + 2 - edge, ink);
-      strip(y - 2 + edge, y + 1 - edge, "#cefa96");
+      strip(y - 2 + edge, y + 1 - edge, sleeping ? "#789367" : "#cefa96");
     }
     if (x >= 156 && x < 160) strip(y - 2, y, shade);
   }
@@ -661,7 +663,11 @@ export function mountRoom(room: HTMLElement) {
   const pick = <T extends HTMLElement>(selector: string) =>
     room.querySelector<T>(selector)!;
   const canvas = pick<HTMLCanvasElement>("canvas");
-  const wildlife = seaLions(pick<HTMLCanvasElement>(".sea-lions"));
+  const wildlife = seaLions(pick<HTMLCanvasElement>(".sea-lions"), left => {
+    if (screen.dataset.mode || welcome.hidden || kanji.classList.contains("dozing")) return;
+    kanji.style.setProperty("--look", left ? "-2px" : "2px");
+    glance = window.setTimeout(() => kanji.style.removeProperty("--look"), 1300);
+  });
   const screen = pick(".crt");
   const map = room.querySelector<SVGFEImageElement>("#tube-warp feImage")!;
   const warp = room.querySelector<SVGFEDisplacementMapElement>("#tube-warp feDisplacementMap")!;
@@ -690,6 +696,8 @@ export function mountRoom(room: HTMLElement) {
     const h = date.getUTCHours(), m = date.getUTCMinutes();
     const minute = h * 60 + m;
     const light = lighting(minute / 60);
+    screen.style.setProperty("--look", h === 17 || h === 18 ? "2px" : "0px");
+    screen.style.setProperty("--up", h === 17 || h === 18 ? "-1px" : "0px");
     const cast = (1 - 2 * light.progress) * Math.min(1, light.altitude * 5);
     room.style.setProperty("--cast", `${cast * (light.moon ? 2 : 7)}px`);
     room.style.setProperty("--shell", light.tint("#efc995", "#c9a78f"));
@@ -781,7 +789,109 @@ export function mountRoom(room: HTMLElement) {
   const input = pick<HTMLInputElement>(".ask input");
   const suggestions = pick(".suggestions");
 
-  // Local UI preview. Only the two suggested questions have authored answers.
+  const kanji = pick<HTMLButtonElement>(".kanji");
+  const power = pick<HTMLButtonElement>(".power");
+  const greeting = pick(".greeting");
+  const skip = pick(".skip");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const lines = ["Oh… hey!", "I’m Kanji.", "Aetazaz built me. I live here.", "What would you like to know?"];
+  let sequence = 0, nap = 0, glance = 0;
+  let audio: AudioContext | undefined;
+
+  // Browsers allow sound only after interaction. Keep the first visit silent.
+  function hum() {
+    if (!window.AudioContext) return;
+    audio ??= new AudioContext();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const now = audio.currentTime;
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(82, now);
+    oscillator.frequency.exponentialRampToValueAtTime(123, now + .35);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(.045, now + .09);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .85);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start();
+    oscillator.stop(now + .9);
+  }
+
+  function activity() {
+    if (screen.dataset.mode) return;
+    clearTimeout(nap);
+    kanji.classList.remove("dozing");
+    kanji.setAttribute("aria-label", "Meet Kanji");
+    if (!motion.matches && !welcome.hidden) {
+      nap = window.setTimeout(() => {
+        kanji.classList.add("dozing");
+        kanji.setAttribute("aria-label", "Wake Kanji");
+      }, 65000);
+    }
+  }
+  function mode(next: "intro" | "sleep" | "desktop") {
+    clearTimeout(sequence);
+    clearTimeout(nap);
+    const asleep = next === "sleep";
+    const waking = screen.dataset.mode === "sleep" && next === "desktop";
+    screen.classList.toggle("waking", waking);
+    if (next === "desktop") delete screen.dataset.mode;
+    else screen.dataset.mode = next;
+    power.setAttribute("aria-label", asleep ? "Wake Kanji" : "Put Kanji to sleep");
+    power.title = power.getAttribute("aria-label")!;
+    power.classList.toggle("off", asleep);
+    kanji.classList.toggle("dozing", asleep);
+    kanji.setAttribute("aria-label", asleep ? "Wake Kanji" : "Skip intro");
+    greeting.hidden = skip.hidden = next !== "intro";
+    welcome.hidden = next === "desktop" && !conversation.hidden;
+    cabinet(room, pick<HTMLCanvasElement>(".cabinet"));
+    if (next === "intro") {
+      let i = 0;
+      function speak() {
+        greeting.textContent = lines[i++];
+        sequence = window.setTimeout(i === lines.length ? finish : speak, i <= 2 ? 1550 : 2200);
+      }
+      speak();
+    } else if (next === "desktop") {
+      activity();
+      if (waking) hum();
+    }
+  }
+  function finish() {
+    const skipped = document.activeElement === skip;
+    mode("desktop");
+    if (skipped) kanji.focus({ preventScroll: true });
+  }
+  power.hidden = kanji.disabled = false;
+  power.onclick = () => mode(screen.dataset.mode === "sleep" ? "desktop" : "sleep");
+  skip.onclick = finish;
+  kanji.onclick = () => {
+    if (screen.dataset.mode) {
+      if (!conversation.hidden) power.focus({ preventScroll: true });
+      finish();
+    } else if (kanji.classList.contains("dozing")) {
+      activity();
+      hum();
+    } else {
+      mode("intro");
+      hum();
+    }
+  };
+  screen.onkeydown = event => {
+    if (event.key === "Escape" && screen.dataset.mode === "intro") finish();
+  };
+  room.addEventListener("pointerdown", interact);
+  room.addEventListener("keydown", interact);
+  function interact(event: Event) {
+    if (!kanji.contains(event.target as Node)) activity();
+  }
+  let firstVisit = true;
+  try {
+    firstVisit = !sessionStorage.getItem("kanji-intro");
+    sessionStorage.setItem("kanji-intro", "seen");
+  } catch { /* Storage is optional. */ }
+  mode(firstVisit && !motion.matches ? "intro" : "desktop");
+
+  // Local UI preview with authored answers.
   function showTurn(question: string, example?: string) {
     welcome.hidden = suggestions.hidden = true;
     conversation.hidden = false;
@@ -789,14 +899,16 @@ export function mountRoom(room: HTMLElement) {
     const prompt = document.createElement("strong");
     prompt.textContent = question;
     const answer = document.createElement("div");
-    answer.textContent = example ??
+    const aboutKanji = /\b(?:are you|is kanji|you.re|you are) (?:an? )?(?:ai|artificial intelligence|bot|robot)\b/i.test(question);
+    answer.textContent = aboutKanji ? "Technically. But I’m also pretty good at spotting sea lions." : example ??
       "Live answers are coming soon. You can explore my work or read my résumé in the meantime.";
     const source = document.createElement("a");
     source.href = "resume.pdf";
     source.textContent = "Résumé";
     source.target = "_blank";
     source.rel = "noopener";
-    turn.append(prompt, answer, source);
+    turn.append(prompt, answer);
+    if (!aboutKanji) turn.append(source);
     messages.append(turn);
     input.value = "";
     input.placeholder = "Ask a follow-up…";
@@ -821,9 +933,16 @@ export function mountRoom(room: HTMLElement) {
     input.placeholder = "Ask about my work…";
     welcome.hidden = suggestions.hidden = false;
     conversation.hidden = true;
+    activity();
     input.focus({ preventScroll: true });
   };
   return () => {
+    clearTimeout(sequence);
+    clearTimeout(nap);
+    clearTimeout(glance);
+    room.removeEventListener("pointerdown", interact);
+    room.removeEventListener("keydown", interact);
+    void audio?.close();
     wildlife.dispose();
     observer.disconnect();
     clearTimeout(clock);

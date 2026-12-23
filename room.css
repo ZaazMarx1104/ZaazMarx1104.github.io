@@ -271,7 +271,7 @@ body:has(.room) :is(.site-header, .site-footer),
   .ask input::placeholder { font-size: 9px; }
   .conversation { height: 53%; }
 }
-.room .pc .crt :is(a, button):hover {
+.room .pc .crt :is(a, button):not(.kanji):hover {
   background: #ffe6c2;
   color: #2a1627;
 }
@@ -481,4 +481,89 @@ body:has(.room) :is(.site-header, .site-footer),
   translate: 0 -89%;
   pointer-events: none;
   image-rendering: pixelated;
+}
+
+/* The switch is painted at (152.5, 135) on the 180px cabinet. */
+.power {
+  position: absolute;
+  left: 84.72%;
+  top: 66.1cqw;
+  transform: translate(-50%, -50%);
+  width: max(44px, 9cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.power::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: 1.8cqw;
+  height: 1.5cqw;
+  box-shadow: 0 0 1.6cqw #caff85;
+}
+.power:hover::before { box-shadow: 0 0 2cqw .5cqw #cefa96; }
+.power.off::before { box-shadow: none; }
+.kanji { display: grid; place-items: center; }
+.closed-eyes, .zzz { display: none; }
+.crt[data-mode] > :not(.welcome), .crt[data-mode] h1 { display: none; }
+.crt[data-mode] .welcome { height: 100%; gap: 3cqw; }
+.crt[data-mode] .buddy { width: 29cqw; }
+.room .greeting {
+  font: 500 4.8cqw/1.15 var(--display);
+  color: #ffebce;
+  width: 80%;
+  min-height: 2.3em;
+  text-wrap: balance;
+}
+.room .skip {
+  position: absolute;
+  bottom: 10%;
+  color: #ffc989;
+  padding: 1cqw 2cqw;
+  font-size: max(11px, 2.1cqw);
+}
+.crt[data-mode=sleep] {
+  background: radial-gradient(ellipse, #211b2d, #0c0914 80%);
+}
+.crt[data-mode=sleep] .buddy {
+  opacity: .64;
+  filter: saturate(.55);
+}
+.crt[data-mode=sleep] .kanji:hover .buddy { opacity: .95; }
+.kanji.dozing .eyes, .kanji.dozing svg > path:first-child { display: none; }
+.kanji.dozing :is(.zzz, .closed-eyes) { display: inline; }
+.kanji.dozing .buddy { transform: rotate(7deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .crt[data-mode=intro], .crt.waking { animation: boot .52s ease-out; }
+  .crt[data-mode=sleep] { animation: shutdown .45s ease-out; }
+  .crt[data-mode=intro] .headphones { animation: adjust 1.4s steps(4); }
+  .crt[data-mode=intro] .eyes, .crt.waking .eyes { animation: hello 1s steps(1); }
+  .kanji.dozing .buddy { animation: breathe 3s steps(5) infinite alternate; }
+  .zzz { animation: snooze 2.6s steps(6) infinite; }
+  .kanji:not(.dozing):hover .headphones { transform: translateY(-1px); }
+  .crt:not([data-mode]) .kanji:not(.dozing) {
+    animation: groove 17s ease-in-out infinite;
+  }
+  .crt:not([data-mode]) .eyes { translate: var(--look, 0) var(--up, 0); }
+}
+@keyframes boot {
+  0% { opacity: 0; transform: scale(.3,.01); }
+  30% { opacity: .65; transform: scale(1,.03); }
+  75% { opacity: .86; transform: scaleY(1); }
+  84% { opacity: .7; }
+}
+@keyframes shutdown {
+  0% { transform: scaleY(.02); background: #ffebce; }
+  30% { transform: scale(.1,.01); opacity: .2; }
+  31% { transform: none; opacity: 0; }
+}
+@keyframes hello { 0%, 60%, 86% { opacity: 0; } 45%, 72%, 94% { opacity: 1; } }
+@keyframes adjust { 40%, 74% { transform: translateY(-3px); } 60% { transform: translateY(-1px); } }
+@keyframes breathe { to { transform: translateY(.55cqw) rotate(9deg) scaleY(.97); } }
+@keyframes snooze { to { transform: translate(2px,-4px); opacity: 0; } }
+@keyframes groove {
+  72%, 76%, 80%, 84%, 88% { transform: none; }
+  74%, 82% { transform: rotate(-6deg) translateY(.5cqw); }
+  78%, 86% { transform: rotate(6deg) translateY(.5cqw); }
 }
