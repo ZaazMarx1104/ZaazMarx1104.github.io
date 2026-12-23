@@ -795,6 +795,8 @@ export function mountRoom(room: HTMLElement) {
   const skip = pick(".skip");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const lines = ["Oh… hey!", "I’m Kanji.", "Aetazaz built me. I live here.", "What would you like to know?"];
+  // Dialogue uses a 24 fps timeline. Hold each letter for two frames.
+  const frameMs = 1000 / 24;
   let sequence = 0, nap = 0, glance = 0;
   let audio: AudioContext | undefined;
 
@@ -845,12 +847,38 @@ export function mountRoom(room: HTMLElement) {
     welcome.hidden = next === "desktop" && !conversation.hidden;
     cabinet(room, pick<HTMLCanvasElement>(".cabinet"));
     if (next === "intro") {
-      let i = 0;
+      let line = 0;
+      greeting.replaceChildren();
       function speak() {
-        greeting.textContent = lines[i++];
-        sequence = window.setTimeout(i === lines.length ? finish : speak, i <= 2 ? 1550 : 2200);
+        const text = lines[line++];
+        // Lay out the whole sentence up front so words never shift as we type.
+        // Announce it once rather than reading individual letters aloud.
+        const caption = document.createElement("span");
+        caption.className = "caption";
+        caption.textContent = text;
+        const letters = document.createElement("span");
+        letters.setAttribute("aria-hidden", "true");
+        const typed = document.createTextNode("");
+        const rest = document.createElement("span");
+        rest.style.visibility = "hidden";
+        letters.append(typed, rest);
+        greeting.replaceChildren(caption, letters);
+        const start = performance.now();
+        let index = 0, frames = 0;
+        function type() {
+          index = motion.matches ? text.length : index + 1;
+          typed.data = text.slice(0, index);
+          rest.textContent = text.slice(index);
+          if (index === text.length) {
+            sequence = window.setTimeout(line === lines.length ? finish : speak, 54 * frameMs);
+            return;
+          }
+          frames += /[.…]/.test(text[index - 1]) ? 10 : 2;
+          sequence = window.setTimeout(type, start + frames * frameMs - performance.now());
+        }
+        type();
       }
-      speak();
+      sequence = window.setTimeout(speak, motion.matches ? 0 : 30 * frameMs);
     } else if (next === "desktop") {
       activity();
       if (waking) hum();

@@ -516,6 +516,13 @@ body:has(.room) :is(.site-header, .site-footer),
   min-height: 2.3em;
   text-wrap: balance;
 }
+.greeting .caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .room .skip {
   position: absolute;
   bottom: 10%;
@@ -535,31 +542,35 @@ body:has(.room) :is(.site-header, .site-footer),
 .kanji.dozing :is(.zzz, .closed-eyes) { display: inline; }
 .kanji.dozing .buddy { transform: rotate(7deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .crt[data-mode=intro], .crt.waking { animation: boot .52s ease-out; }
-  .crt[data-mode=sleep] { animation: shutdown .45s ease-out; }
-  .crt[data-mode=intro] .headphones { animation: adjust 1.4s steps(4); }
-  .crt[data-mode=intro] .eyes, .crt.waking .eyes { animation: hello 1s steps(1); }
+  .crt[data-mode=intro], .crt.waking { animation: boot 1s; }
+  .crt[data-mode=sleep] { animation: shutdown 1s; }
+  .crt[data-mode=intro] .headphones { animation: adjust 2s steps(4) .75s; }
+  .crt[data-mode=intro] .eyes, .crt.waking .eyes { animation: hello 2s steps(1); }
   .kanji.dozing .buddy { animation: breathe 3s steps(5) infinite alternate; }
   .zzz { animation: snooze 2.6s steps(6) infinite; }
   .kanji:not(.dozing):hover .headphones { transform: translateY(-1px); }
   .crt:not([data-mode]) .kanji:not(.dozing) {
-    animation: groove 17s ease-in-out infinite;
+    animation: groove 25s steps(12) infinite;
   }
   .crt:not([data-mode]) .eyes { translate: var(--look, 0) var(--up, 0); }
 }
+/* Each quarter-second spans six frames at 24 fps. */
 @keyframes boot {
-  0% { opacity: 0; transform: scale(.3,.01); }
-  30% { opacity: .65; transform: scale(1,.03); }
-  75% { opacity: .86; transform: scaleY(1); }
-  84% { opacity: .7; }
+  0% { opacity: 0; transform: scale(.3,.01); animation-timing-function: steps(6); }
+  25% { opacity: .65; transform: scale(1,.03); animation-timing-function: steps(12); }
+  75% { opacity: .9; transform: none; animation-timing-function: steps(3); }
+  87.5% { opacity: .76; animation-timing-function: steps(3); }
 }
 @keyframes shutdown {
-  0% { transform: scaleY(.02); background: #ffebce; }
-  30% { transform: scale(.1,.01); opacity: .2; }
-  31% { transform: none; opacity: 0; }
+  0% { transform: scaleY(.02); background: #ffebce; animation-timing-function: steps(6); }
+  25% { transform: scale(.1,.01); opacity: .2; animation-timing-function: step-end; }
+  37.5% { transform: none; opacity: 0; animation-timing-function: steps(15); }
 }
-@keyframes hello { 0%, 60%, 86% { opacity: 0; } 45%, 72%, 94% { opacity: 1; } }
-@keyframes adjust { 40%, 74% { transform: translateY(-3px); } 60% { transform: translateY(-1px); } }
+@keyframes hello { 0%, 62.5%, 87.5% { opacity: 0; } 50%, 68.75%, 93.75% { opacity: 1; } }
+@keyframes adjust {
+  25%, 75% { transform: translateY(-3px); }
+  50% { transform: translateY(-1px); }
+}
 @keyframes breathe { to { transform: translateY(.55cqw) rotate(9deg) scaleY(.97); } }
 @keyframes snooze { to { transform: translate(2px,-4px); opacity: 0; } }
 @keyframes groove {
