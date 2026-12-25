@@ -830,7 +830,7 @@ def main() -> int:
         # Only YouTube-ready entries belong in the radio, including in previews.
         catalog = json.dumps([song for song in songs if song.get("youtubeId")])
         if VIDEO_TEST:
-            sample = dict(id="apollo-11", kind="archive", title="Apollo 11", artist="NASA", collection="Mission archive",
+            sample = dict(id="apollo-11", title="Apollo 11", artist="NASA", collection="Mission archive",
                           youtubeId="S9HdPi9Ikhk")
             catalog = json.dumps([sample, *json.loads(catalog)])
         radio = radio.replace("{{catalog}}", escape(catalog))

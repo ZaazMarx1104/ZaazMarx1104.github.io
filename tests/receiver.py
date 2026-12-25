@@ -61,8 +61,9 @@ def check(url):
             play.click()
             expect(play).to_have_attribute("aria-label", "Play")
             page.locator(".next").click()
-            expect(frame).to_have_count(0)
-            expect(page.locator(".listen")).to_be_visible()
+            # Changing tapes replaces the player instead of stacking another.
+            expect(frame).to_have_count(1)
+            assert page.evaluate("receiver.options.videoId") != "S9HdPi9Ikhk"
             page.locator(".previous").click()
             play.click()
             page.locator(".desk-return").click()

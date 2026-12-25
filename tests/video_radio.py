@@ -1,9 +1,11 @@
-"""Check lazy poster loading and watch destinations without fetching media."""
+"""Check that every song plays in the embedded player, without fetching media."""
 import json
 import shutil
 import sys
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
+
+from receiver import API
 
 
 def check(base):
@@ -13,35 +15,26 @@ def check(base):
         for w, h in [(1280, 800), (390, 844), (320, 568), (844, 390)]:
             page = browser.new_page(viewport=dict(width=w, height=h), reduced_motion="reduce")
             page.set_default_timeout(5000)
-            posters = []
+            requests = []
             page.route("https://**", lambda route: route.abort())
-
-            # Stand in for the poster CDN so the suite also works offline.
-            def thumbnail(route):
-                posters.append(route.request.url)
-                route.fulfill(content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"/>')
-
-            page.route("https://i.ytimg.com/**", thumbnail)
+            page.on("request", lambda request: requests.append(request.url))
+            page.route("https://www.youtube.com/iframe_api", lambda route: route.fulfill(body=API, content_type="application/javascript"))
             page.goto(base)
-            assert not posters
+            # YouTube stays out of the page until the radio opens.
+            assert not [url for url in requests if "youtube.com" in url or "ytimg.com" in url]
             page.locator(".tape").click()
-            expect(page.locator(".poster img")).to_be_visible()
-            assert len(posters) == 1
-            page.evaluate("""() => document.addEventListener('click', e => {
-                const link = e.target.closest('#radio a');
-                if (link) { e.preventDefault(); window.clicked = link.href; }
-            }, true)""")
             tabs = page.locator(".tapes button")
             expect(tabs).to_have_count(len(songs))
+            frame = page.locator(".video-slot iframe")
             for i, song in enumerate(songs):
                 tabs.nth(i).click()
-                expect(page.locator(".poster img")).to_be_visible()
-                assert posters[-1].endswith("/" + song["youtubeId"] + "/mqdefault.jpg")
-                expect(page.locator("#radio .alternate")).to_have_count(0)
-                for key in [".listen", ".poster"]:
-                    page.locator(key).click()
-                    target = "https://www.youtube.com/watch?v=" + song["youtubeId"]
-                    assert page.evaluate("window.clicked") == target
+                expect(frame).to_have_count(1)
+                expect(frame).to_be_visible()
+                assert page.evaluate("receiver.options.videoId") == song["youtubeId"]
+                # Nothing starts on its own.
+                expect(page.locator(".play")).to_have_attribute("aria-label", "Play")
+                link = page.locator(".watch-original")
+                expect(link).to_have_attribute("href", "https://www.youtube.com/watch?v=" + song["youtubeId"])
                 assert page.locator("#radio").evaluate("e=>e.scrollWidth<=e.clientWidth")
             page.locator(".desk-return").click()
             expect(page.locator("#radio")).to_be_hidden()

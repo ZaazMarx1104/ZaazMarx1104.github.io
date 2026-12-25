@@ -1,3 +1,5 @@
+import type { Song } from "./player.js";
+
 // Only the public YouTube IFrame API controls the visible third-party player.
 type Receiver = {
   playVideo(): void;
@@ -43,7 +45,7 @@ function loadAPI() {
 }
 
 // Return a controller immediately so navigation can cancel an in-flight load.
-export function mountVideo(bay: HTMLElement, link: string, title: string, note: HTMLElement,
+export function mountVideo(bay: HTMLElement, song: Song, note: HTMLElement,
                            volume: HTMLInputElement, update: (p?: Receiver) => void) {
   const slot = bay.querySelector<HTMLElement>(".video-slot")!;
   const start = bay.querySelector<HTMLButtonElement>(".video-start")!;
@@ -63,7 +65,7 @@ export function mountVideo(bay: HTMLElement, link: string, title: string, note: 
     start.hidden = false;
     start.disabled = false;
     start.textContent = "Connecting…";
-    note.textContent = title + " · YouTube";
+    note.textContent = [song.title, song.artist, song.collection].join(" · ");
     update();
   }
 
@@ -88,7 +90,7 @@ export function mountVideo(bay: HTMLElement, link: string, title: string, note: 
         if (attempt === generation && player) update(player);
       };
       player = new api.Player(target, {
-        videoId: new URL(link).searchParams.get("v")!,
+        videoId: song.youtubeId,
         playerVars: { playsinline: 1, origin: location.origin === "null" ? undefined : location.origin },
         events: {
           onReady() {

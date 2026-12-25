@@ -45,50 +45,16 @@ html:has(#radio[open]) { overflow: hidden; }
   box-shadow:0 3px #e7986d,inset 0 5px #140f1b;
   background:linear-gradient(#442637,#2b1d2c);
 }
-.player, .sidecar, .track-info { min-width:0; }
+.player, .sidecar { min-width:0; }
 .readout {
-  display:grid;
-  grid-template-columns: 41% minmax(0,1fr);
-  gap:1.1cqw 2.4cqw;
-  align-items:center;
   background:repeating-linear-gradient(#1f142400 0 2px,#170f2524 2px 3px),radial-gradient(ellipse at top,#4d3247,#1c1426);
   border: max(3px,.42cqw) solid #170f1e;
   border-radius:1cqw;
   box-shadow:0 2px #855464,inset 0 0 2cqw #090713;
-  padding:1.65cqw 1.8cqw .8cqw;
+  padding:1cqw;
 }
-.sleeve {
-  width:100%;
-  image-rendering:pixelated;
-  border: .38cqw solid #f9d19d;
-  box-shadow:0 .4cqw #100b17;
-}
-.track-info small { display:block; font:inherit; color:#f3b876; }
-.status::before {
-  content:""; display:inline-block; width:.65em; height:.65em;
-  margin-right:.6em; background:#bf927b;
-}
-.listening .status::before { background:#cfec9e; box-shadow:0 0 7px #bada77; }
-#radio .now {
-  font: 4.3cqw/1.1 var(--display); color:#fff0ce;
-  margin:.6cqw 0; overflow:hidden; display:-webkit-box;
-  -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere;
-}
-.spools {
-  display:flex; align-items:center; justify-content:space-between;
-  width:90%; margin-top:1.5cqw; padding:.65cqw 1cqw;
-  background:#130e1c; box-shadow:inset 0 3px #0d0913,0 2px #563344;
-  border:2px solid #633d49; border-radius:4cqw;
-}
-.spools i {
-  width:3.6cqw; aspect-ratio:1; border-radius:50%;
-  background:radial-gradient(circle,#231526 20%,transparent 22%),repeating-conic-gradient(#e8aa71 0 32deg,#5e3641 33deg 60deg);
-  border:.35cqw solid #eac18e;
-  transform:rotate(var(--spin,0deg));
-}
-.spools b { width:45%; height:1.5cqw; background:repeating-linear-gradient(90deg,#915354 0 2%,transparent 2% 12%); }
 .timeline { display:flex; gap:1em; align-items:center; }
-#radio .timeline { grid-column:1/-1; font:inherit; color:#ffd396; }
+#radio .timeline { font:inherit; color:#ffd396; }
 .timeline input {
   cursor:pointer; appearance:none; width:100%; min-width:0; height:max(30px,3cqw);
   background: linear-gradient(to right,#ffb575 var(--played),#6a4451 var(--played)) center/100% 5px no-repeat;
@@ -99,18 +65,18 @@ html:has(#radio[open]) { overflow: hidden; }
 }
 /* Switches use a deep lower edge to show travel when pressed. */
 .keys { margin:1.4cqw 0 1.8cqw; display:flex; gap:.55cqw; align-items:center; }
-#radio .keys :is(button,.listen) {
+#radio .keys button {
   height:max(44px,5cqw); flex:1; display:grid; place-items:center;
   background:linear-gradient(#ffdeb0,#e8aa79); border:2px solid #231323;
   border-radius:.5cqw; box-shadow:inset 0 3px #fff0cf,0 .4cqw #985449,0 .65cqw #160f20;
 }
-#radio .keys :is(.play,.listen) { flex:1.4; background:linear-gradient(#ffac7b,#df694d); box-shadow:inset 0 3px #ffce9f,0 .4cqw #993d36,0 .65cqw #160f20; }
+#radio .keys .play { flex:1.4; background:linear-gradient(#ffac7b,#df694d); box-shadow:inset 0 3px #ffce9f,0 .4cqw #993d36,0 .65cqw #160f20; }
 #radio button:hover { filter:brightness(1.12); }
 #radio .keys button:active { transform:translateY(.4cqw); box-shadow:0 2px #160f20; }
 .keys svg { width:max(20px,2.6cqw); fill:#38202b; }
 .knob { position:relative; width:max(48px,5.9cqw); aspect-ratio:1; margin-left:1.2cqw; }
 .knob span { position:absolute; right:115%; top:38%; font-size:.82em; }
-.keys .load { margin-right:4.7cqw; }
+.keys .next { margin-right:4.7cqw; }
 .knob input { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:ew-resize; }
 .knob:focus-within { outline:2px solid #ffdc9d; }
 .knob::before {
@@ -146,7 +112,7 @@ html:has(#radio[open]) { overflow: hidden; }
 #radio .tapes button:nth-child(3n+2) { border-top-color:#83b299; }
 #radio .tapes button:nth-child(3n) { border-top-color:#b596d1; }
 #radio .tapes button[aria-pressed=true] { color:#331e2b; background:#ffdaa0; }
-.file-note { margin-top:1.2cqw; text-align:center; font-size:.9em; color:#e1b69d; }
+.tape-note { margin-top:1.2cqw; text-align:center; font-size:.9em; color:#e1b69d; }
 .vents { height:1.5cqw; margin:1.3cqw auto 0; width:55%; background:repeating-linear-gradient(90deg,#391f29 0 .52cqw,#d18458 .53cqw .71cqw,transparent .72cqw 1.35cqw); }
 /* Stack the second CRT only when a dual deck makes controls too small. */
 @media (max-width:640px) and (orientation:portrait) {
@@ -156,13 +122,9 @@ html:has(#radio[open]) { overflow: hidden; }
   .faceplate { margin-bottom:3cqw; }
   .faceplate strong { font-size:7cqw; }
   .faceplate span { font-size:.85em; }
-  .readout { padding:3cqw 3cqw 1cqw; gap:2cqw 4cqw; }
-  #radio .now { font-size:7cqw; margin:1cqw 0; }
-  .spools { padding:1cqw; margin-top:2cqw; }
-  .spools i { width:6cqw; }
   .keys { margin:2.8cqw 0; gap:1.1cqw; }
-  .keys .load { margin-right:8cqw; }
-  .file-note { margin-top:2.5cqw; }
+  .keys .next { margin-right:8cqw; }
+  .tape-note { margin-top:2.5cqw; }
   #radio .tapes button { min-height:40px; }
 }
 /* The little curved screen shares the desk mascot and its 24 fps beat. */
@@ -195,10 +157,6 @@ html:has(#radio[open]) { overflow: hidden; }
 .ask-tape input { min-width:0; width:100%; background:transparent; border:none; color:#fff3d7; font: max(16px,1.55cqw) var(--body,Georgia,serif); }
 .ask-tape input::placeholder { color:#ecc5a6; }
 #radio .ask-tape button { font: max(20px,2.3cqw) sans-serif; min-width:32px; min-height:max(38px,4cqw); }
-@media (prefers-reduced-motion:no-preference) {
-  .room.listening .mascot .buddy, .room.listening .kanji:not(.dozing) .buddy { animation:none; transform:var(--dance); }
-  .room.listening .crt:not([data-mode]) .kanji:not(.dozing) { animation:none; }
-}
 /* Give compact displays enough height for reading and a touch keyboard. */
 @media (max-width:640px) and (orientation:portrait) {
   .tube { position:relative; display:grid; grid-template-columns:24% 1fr; padding:3cqw; gap:2cqw; }
@@ -214,16 +172,15 @@ html:has(#radio[open]) { overflow: hidden; }
 
   .mascot .buddy { width:8cqw; }
   .tube { padding:1.2cqw; }
-  .keys .load { margin-right:6cqw; }
+  .keys .next { margin-right:6cqw; }
   /* Trim the casing before shrinking the touch targets. */
   #radio { width:min(98vw,165svh); max-height:100dvh; }
   #radio .case { padding:1.5cqw; }
   #radio .bays { padding:1.2cqw; }
   .faceplate { margin-bottom:1cqw; }
-  .readout { padding:1cqw; grid-template-columns:33% minmax(0,1fr); gap:.5cqw 2cqw; }
   .keys { margin:1cqw 0; }
   .vents { display:none; }
-  .file-note { margin:.65cqw 0 0; }
+  .tape-note { margin:.65cqw 0 0; }
   .tape-log { font-size:14px; }
 }
 /* On short phones reclaim decorative space before reducing the chat area. */
@@ -232,41 +189,15 @@ html:has(#radio[open]) { overflow: hidden; }
   #radio .case { padding:2cqw; }
   #radio .bays { padding:2cqw; gap:2cqw; }
   .faceplate { margin-bottom:1.5cqw; }
-  .readout { grid-template-columns:33% minmax(0,1fr); padding:1.5cqw 2cqw 0; gap:1cqw 3cqw; }
   .keys { margin:1.6cqw 0; }
-  .file-note { margin-top:1.6cqw; }
+  .tape-note { margin-top:1.6cqw; }
   .tube { padding:1.6cqw 3cqw; gap:1.5cqw; }
   .tape-log { height:68px; }
   .vents { display:none; }
 }
 
-/* Source links use the same keycap as Play. Keep credits full-width on phones. */
 #radio [hidden] { display:none; }
-#radio .keys .listen {
-  flex:2.6; color:#321929; text-decoration:none; white-space:nowrap;
-  font:inherit; cursor:pointer;
-}
-#radio .listen:hover { filter:brightness(1.12); }
-#radio .keys:has(.listen[href]) .load { margin-right:0; }
-#radio .artist-credit {
-  grid-column:1/-1; display:grid; place-items:center; text-align:center;
-  color:#ffda9e; min-height:max(30px,3cqw); font:clamp(14px,1.6cqw,21px)/1.25 var(--body);
-}
-#radio .player:has(.listen[href]) .now { font-size:3.3cqw; }
-@media (max-width:640px) and (orientation:portrait) {
-  #radio .player:has(.listen[href]) .now { font-size:5.5cqw; }
-}
-/* Keep inactive transport keys out of the layout despite the keycap grid. */
-#radio .keys [hidden] { display:none; }
-/* A lightweight watch link keeps the receiver responsive on slow connections. */
-#radio .poster { position:relative; display:block; width:100%; }
-.poster .sleeve { display:block; }
-.poster img {
-  position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
-  background:#160f1e; border:.38cqw solid #f9d19d;
-}
 /* The glass stops at the frame. No masks or overlays cover YouTube. */
-#radio .readout:has(.video-bay:not([hidden])) { display:block; padding:1cqw; }
 .video-bay { position:relative; width:100%; height:clamp(200px,30cqw,42svh); background:radial-gradient(circle at 50% 35%,#fff0ce 0 10%,#8d768558 10.5%,transparent 26%),linear-gradient(#19132a,#553553); }
 .video-slot, .video-slot iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
 .video-slot:empty { display:none; }
@@ -277,20 +208,18 @@ html:has(#radio[open]) { overflow: hidden; }
   white-space:nowrap; min-height:38px; padding:.55em 1.2em;
 }
 #radio .watch-original { float:right; font-size:.9em; color:#ffdcaa; text-decoration:underline; }
-#radio .watch-original:not([hidden]) + .file-note { text-align:left; }
-#radio .player:has(.video-bay:not([hidden])) .next { margin-right:max(30px,5cqw); }
+#radio .watch-original + .tape-note { text-align:left; }
 #radio .keys button:disabled { opacity:.6; cursor:default; }
-#radio .readout [hidden] { display:none; }
 @media (max-width:640px) and (orientation:portrait) {
   .video-bay { height:max(200px,44cqw); }
-  #radio .watch-original:not([hidden]) + .file-note { font-size:.8em; }
+  #radio .watch-original + .tape-note { font-size:.8em; }
 }
 @media (orientation:landscape) and (max-height:510px) {
-  #radio:has(.video-bay:not([hidden])) .case { padding:1.2cqw; }
-  #radio:has(.video-bay:not([hidden])) .faceplate strong { font-size:3cqw; }
-  #radio:has(.video-bay:not([hidden])) .timeline input { height:22px; }
+  #radio .case { padding:1.2cqw; }
+  #radio .faceplate strong { font-size:3cqw; }
+  #radio .timeline input { height:22px; }
 }
 /* Reserve room for the controls on shorter laptops, even at full screen. */
 @media (min-width:641px) and (min-height:511px) {
-  #radio:has(.video-bay:not([hidden])) { width:min(94vw,134svh,1260px); }
+  #radio { width:min(94vw,128svh,1260px); }
 }

@@ -8,24 +8,13 @@
     </header>
     <div class="bays">
       <section class="player" aria-label="Cassette player">
-        <!-- The album sleeve and transport share a recessed glass display. -->
+        <!-- The video and timeline share a recessed glass display. -->
         <div class="readout">
           <!-- A dedicated viewport keeps the bezel and controls outside the iframe. -->
-          <div class="video-bay" hidden>
+          <div class="video-bay">
             <div class="video-slot"></div>
             <button class="video-start" type="button">Connecting…</button>
           </div>
-          <!-- The original illustration remains visible if the thumbnail fails. -->
-          <a class="poster" rel="external noreferrer">
-            <canvas width="96" height="96" class="sleeve" aria-hidden="true"></canvas>
-          </a>
-          <div class="track-info">
-            <small class="status"></small>
-            <h2 class="now" aria-live="polite"></h2>
-            <small class="feel"></small>
-            <div class="spools" aria-hidden="true"><i></i><b></b><i></i></div>
-          </div>
-          <div class="artist-credit" hidden></div>
           <label class="timeline">
             <span class="elapsed"></span>
             <input type="range" min="0" step=".1" value="0" aria-label="Seek">
@@ -35,14 +24,8 @@
         <!-- Mechanical key caps use pixel paths so glyphs match on every OS. -->
         <div class="keys">
           <button class="previous" aria-label="Previous track"><svg viewBox="0 0 20 20"><path d="M2 3h3v14H2zM17 3v14L6 10Z"/></svg></button>
-          <!-- The original listening page owns playback for external links. -->
-          <a class="listen" rel="external noreferrer" hidden></a>
           <button class="play" aria-label="Play"><svg viewBox="0 0 20 20"><path d="M5 2v16l13-8Z"/></svg></button>
           <button class="next" aria-label="Next track"><svg viewBox="0 0 20 20"><path d="M18 3h-3v14h3zM3 3v14l11-7Z"/></svg></button>
-          <button class="load" aria-label="Load local audio" title="Choose audio for this tape">
-            <svg viewBox="0 0 20 20"><path d="M2 12 10 3l8 9zM2 14h16v3H2z"/></svg>
-          </button>
-          <input type="file" accept="audio/*" hidden>
           <label class="knob"><span>VOL</span><input aria-label="Volume" type="range" value="70" min="0" max="100"></label>
         </div>
         <!-- Browse the shelf without interrupting the current track. -->
@@ -51,8 +34,8 @@
           <div class="tapes" role="group" aria-label="Select tape"></div>
           <button class="later" aria-label="Scroll to later tapes">›</button>
         </div>
-        <a hidden class="watch-original" rel="external noreferrer">Watch on YouTube ↗</a>
-        <div class="file-note" role="status"></div>
+        <a class="watch-original" rel="external noreferrer">Watch on YouTube ↗</a>
+        <div class="tape-note" role="status"></div>
       </section>
       <section class="sidecar" aria-label="Kanji">
         <!-- Keep the conversation inside the radio's second CRT. -->

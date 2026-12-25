@@ -1,11 +1,11 @@
 """Exercise the radio with real clicks. Run against a local build."""
-import io
-import wave
 import sys
 import json
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright, expect
+
+from receiver import API
 
 
 def check(base):
@@ -15,6 +15,7 @@ def check(base):
         for w, h in [(1440, 900), (390, 844), (844, 390), (320, 568), (768, 1024)]:
             page = browser.new_page(viewport={"width": w, "height": h})
             page.route("https://**", lambda route: route.abort())
+            page.route("https://www.youtube.com/iframe_api", lambda route: route.fulfill(body=API, content_type="application/javascript"))
             page.set_default_timeout(4500)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
@@ -33,7 +34,7 @@ def check(base):
             expect(page.locator(".earlier")).to_be_disabled()
             page.locator(".later").click()
             expect(tabs.first).not_to_be_in_viewport()
-            expect(page.locator(".now")).to_have_text(songs[0]["title"])
+            expect(page.locator(".tape-note")).to_contain_text(songs[0]["title"])
             page.locator(".earlier").click()
             expect(tabs.first).to_be_in_viewport(ratio=0.98)
             # Keyboard navigation only selects on activation.
@@ -47,10 +48,10 @@ def check(base):
             expect(tabs.first).to_be_focused()
             # Run every transport key, including wraparound and direct selection.
             page.locator(".next").click()
-            expect(page.locator(".now")).to_have_text(songs[1]["title"])
+            expect(page.locator(".tape-note")).to_contain_text(songs[1]["title"])
             page.locator(".previous").click()
             page.locator(".previous").click()
-            expect(page.locator(".now")).to_have_text(songs[-1]["title"])
+            expect(page.locator(".tape-note")).to_contain_text(songs[-1]["title"])
             expect(tabs.last).to_be_in_viewport(ratio=0.98)
             expect(page.locator(".later")).to_be_disabled()
             page.locator(".next").click()
@@ -58,9 +59,8 @@ def check(base):
             for tab in page.locator(".tapes button").all():
                 tab.click()
                 expect(tab).to_have_attribute("aria-pressed", "true")
-            with page.expect_file_chooser() as picker:
-                page.locator(".load").click()
-            picker.value.set_files([])
+            # Visitors only watch. The radio must never accept a file.
+            expect(page.locator("input[type=file]")).to_have_count(0)
             # Questions and drafts stay with their tape even after hiding chat.
             assert radio.evaluate("e => e.scrollWidth <= e.clientWidth")
             page.locator(".prompts button").first.click()
@@ -71,7 +71,7 @@ def check(base):
             ask.click()
             ask.fill("How do I listen?")
             page.locator(".ask-tape button").click()
-            expect(log).to_contain_text("YouTube")
+            expect(log).to_contain_text("orange key")
             ask.fill("draft")
             page.locator(".previous").click()
             expect(ask).to_have_value("")
@@ -82,31 +82,20 @@ def check(base):
             expect(log).to_be_hidden()
             toggle.click()
             expect(log).to_be_visible()
-            # Exercise decoding and persistence using ten seconds of silence.
-            buf = io.BytesIO()
-            with wave.open(buf, "wb") as wav:
-                wav.setparams((1, 2, 8000, 0, "NONE", "NONE"))
-                wav.writeframes(bytes(160000))
-            with page.expect_file_chooser() as picker:
-                page.locator(".load").click()
-            picker.value.set_files({"name":"test.wav","mimeType":"audio/wav","buffer":buf.getvalue()})
-            expect(page.locator(".duration")).to_have_text("0:10")
-            seek = page.locator(".timeline input")
-            seek.click()
-            page.locator(".play").click()
-            page.wait_for_timeout(350)
-            page.locator(".play").click()
-            assert float(seek.input_value()) > 5
-            page.locator(".knob input").click()
-            page.locator(".play").click()
+            # The physical controls drive the embedded player.
+            play = page.locator(".play")
+            play.click()
+            expect(play).to_have_attribute("aria-label", "Pause")
+            page.locator(".timeline input").click()
+            assert page.evaluate("receiver.time") > 5
             # The desk button, Escape and backdrop all restore the room.
             page.locator(".desk-return").click()
             expect(radio).to_be_hidden()
             page.go_forward()
             expect(radio).to_be_visible()
-            expect(page.locator(".status")).to_have_text("Playing")
-            page.locator(".play").click()
-            assert float(seek.input_value()) > 0
+            # Reopening mounts one fresh, paused player.
+            expect(page.locator(".video-slot iframe")).to_have_count(1)
+            expect(play).to_have_attribute("aria-label", "Play")
             page.keyboard.press("Escape")
             expect(radio).to_be_hidden()
             tape.click()

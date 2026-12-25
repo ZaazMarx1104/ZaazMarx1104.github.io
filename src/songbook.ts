@@ -29,9 +29,10 @@ export function mountRadio(room: HTMLElement, leave: () => void) {
     show(open: boolean) {
       transition?.cancel();
       if (open && !dialog.open) dialog.showModal();
-      if (!dialog.open) return;
       // Tear down hidden playback and reconnect only when the dialog reopens.
+      // Browsers may close on Escape by themselves, so do this before the check.
       room.dispatchEvent(new Event(open ? "radioshow" : "radiohide"));
+      if (!dialog.open) return;
       transition = zoom(dialog, tape.querySelector("svg")!, open);
       if (open) return;
       // A fast Back/Forward reversal cancels the previous finish callback.
