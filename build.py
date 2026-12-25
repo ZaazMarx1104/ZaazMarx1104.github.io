@@ -1,7 +1,7 @@
 """Build the static site into dist/.
 
-The site is one room. /songbook/ serves the same room with the radio already
-open, so a direct visit never shows a different page first. Run after `npx tsc`. Standard library only.
+The site is one room. Each desk item has an address that serves the same room
+with that item already open, so a direct visit never shows another page first. Run after `npx tsc`. Standard library only.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ FONTS = (
     "&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400"
     "&family=Silkscreen&display=swap"
 )
-STYLES = [STATIC / "styles.css", ROOT / "room.css", ROOT / "songbook.css"]
+STYLES = [STATIC / "styles.css", ROOT / "room.css", ROOT / "songbook.css", ROOT / "letter.css"]
 
 
 def e(value: str) -> str:
@@ -51,15 +51,18 @@ def catalog() -> list[dict]:
 # ---------------------------------------------------------------- pages
 
 
-def render(site: dict, songs: list[dict], prefix: str, *, radio_open: bool = False) -> str:
-    """The room, with the radio already open for direct visits to /songbook/."""
+def render(site: dict, songs: list[dict], prefix: str, current: str = "") -> str:
+    """The room, with the item at `current` already open."""
     home = f'{site["name"]}, {site["role"]}'
-    songbook = f'Songbook | {site["name"]}'
-    title = songbook if radio_open else home
+    titles = {"songbook": f'Songbook | {site["name"]}', "contact": f'Contact | {site["name"]}'}
+    title = titles.get(current, home)
     description = site["description"]
 
-    radio = (ROOT / "songbook.html").read_text(encoding="utf-8")
-    radio = radio.replace("{{attrs}}", f'data-title="{e(songbook)}"' + (" open" if radio_open else ""))
+    def item(template: str, slug: str) -> str:
+        attrs = f'data-view="{slug}/" data-title="{e(titles[slug])}"' + (" open" if slug == current else "")
+        return (ROOT / template).read_text(encoding="utf-8").replace("{{attrs}}", attrs)
+
+    radio = item("songbook.html", "songbook")
     radio = radio.replace("{{catalog}}", e(json.dumps(songs)))
     radio = radio.replace("{{songs}}", "".join(
         f'<li><a href="https://www.youtube.com/watch?v={e(s["youtubeId"])}">{e(s["title"])}</a> {e(s["artist"])}</li>'
@@ -67,7 +70,10 @@ def render(site: dict, songs: list[dict], prefix: str, *, radio_open: bool = Fal
     ))
     room = (ROOT / "room.html").read_text(encoding="utf-8")
     room = room.replace("{{home}}", f'data-root="{{{{root}}}}" data-title="{e(home)}"')
-    room = room.replace("{{name}}", e(site["name"])).replace("{{songbook}}", radio)
+    room = room.replace("{{songbook}}", radio).replace("{{letter}}", item("letter.html", "contact"))
+    room = room.replace("{{name}}", e(site["name"]))
+    for key in ("email", "linkedin"):
+        room = room.replace("{{" + key + "}}", e(site["links"][key]))
     scripts = "".join(
         f'<link rel="modulepreload" href="{{{{root}}}}assets/{f.name}">' for f in sorted(JS_BUILD.glob("*.js"))
     )
@@ -116,7 +122,8 @@ def main() -> int:
     songs = catalog()
     pages = {
         "index.html": render(site, songs, ""),
-        "songbook/index.html": render(site, songs, "../", radio_open=True),
+        "songbook/index.html": render(site, songs, "../", "songbook"),
+        "contact/index.html": render(site, songs, "../", "contact"),
         # Retired pages land on the desk.
         "404.html": render(site, songs, "/"),
     }

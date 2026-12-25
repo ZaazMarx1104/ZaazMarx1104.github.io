@@ -46,7 +46,7 @@ def check(base):
             expect(page.locator(".watch-original")).to_have_attribute("href", "https://www.youtube.com/watch?v=" + songs[0]["youtubeId"])
             page.locator(".previous").click()
             expect(page.locator(".watch-original")).to_have_attribute("href", "https://www.youtube.com/watch?v=" + songs[-1]["youtubeId"])
-            page.locator(".desk-return").click()
+            page.locator("#radio .desk-return").click()
             expect(page.locator("#radio")).to_be_hidden()
             assert not errors, errors
             print(w, "passed", flush=True)

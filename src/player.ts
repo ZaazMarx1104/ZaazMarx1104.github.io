@@ -49,8 +49,9 @@ export function mountPlayer(room: HTMLElement, onSelect: (song: Song) => void) {
     video?.reset();
     video = undefined;
   }
-  room.addEventListener("radioshow", openVideo);
-  room.addEventListener("radiohide", stopVideo);
+  const radio = room.querySelector<HTMLElement>("#radio")!;
+  radio.addEventListener("pickup", openVideo);
+  radio.addEventListener("putdown", stopVideo);
 
   function select(next: number) {
     stopVideo();
@@ -137,8 +138,8 @@ export function mountPlayer(room: HTMLElement, onSelect: (song: Song) => void) {
   };
   select(Math.max(0, catalog.findIndex(song => song.id === history.state?.songId)));
   return () => {
-    room.removeEventListener("radiohide", stopVideo);
-    room.removeEventListener("radioshow", openVideo);
+    radio.removeEventListener("putdown", stopVideo);
+    radio.removeEventListener("pickup", openVideo);
     stopVideo();
     resize.disconnect();
   };

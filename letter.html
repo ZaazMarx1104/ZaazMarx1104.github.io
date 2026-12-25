@@ -1,0 +1,21 @@
+<!-- The letter waits inside the envelope until the flap opens. -->
+<dialog id="letter" {{attrs}} aria-labelledby="letter-title">
+  <a class="desk-return" href="{{root}}" autofocus>← Desk</a>
+  <div class="envelope">
+    <svg class="flap" viewBox="0 0 136 30" aria-hidden="true">
+      <path fill="#57302f" d="M66 0v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h136v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1z"/><path fill="#d99a69" d="M66 1v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h-2v1h-2v1h-2v1h-3v1h132v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1h-2v-1h-2v-1h-2v-1h-3v-1z"/>
+      <path fill="#9b342e" d="M66 4h5v1h2v2h1v5h-1v2h-2v1h-5v-1h-2v-2h-1V7h1V5h2z"/><path fill="#ce5233" d="M66 6h5v1h1v5h-1v1h-5v-1h-1V7h1z"/><path fill="#ee8a5e" d="M66 7h2v1h-1v1h-1z"/>
+    </svg>
+    <div class="slot">
+      <div class="note">
+        <h2 id="letter-title">Thank you for your interest!</h2>
+        <p>To reach out, send an email to <a href="mailto:{{email}}">{{email}}</a> or connect on <a href="{{linkedin}}" target="_blank" rel="noopener">LinkedIn</a>.</p>
+        <p class="signed">{{name}}</p>
+      </div>
+    </div>
+    <svg class="pocket" viewBox="0 0 136 52" aria-hidden="true">
+      <path fill="#57302f" d="M0 52v-52h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v52z"/><path fill="#ffe5bb" d="M1 51v-50h1v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h1v50z"/><path fill="#f3c794" d="M1 51v-49h1v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1h2v1h3v1h2v1v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h2v-1h2v-1h3v-1h1v49z"/>
+      <path fill="#c98f66" d="M1 50h3v1h-3zM132 50h3v1h-3zM4 49h4v1h-4zM128 49h4v1h-4zM8 48h3v1h-3zM125 48h3v1h-3zM11 47h3v1h-3zM122 47h3v1h-3zM14 46h4v1h-4zM118 46h4v1h-4zM18 45h3v1h-3zM115 45h3v1h-3zM21 44h3v1h-3zM112 44h3v1h-3zM24 43h4v1h-4zM108 43h4v1h-4zM28 42h3v1h-3zM105 42h3v1h-3zM31 41h4v1h-4zM101 41h4v1h-4zM35 40h3v1h-3zM98 40h3v1h-3zM38 39h3v1h-3zM95 39h3v1h-3zM41 38h4v1h-4zM91 38h4v1h-4zM45 37h3v1h-3zM88 37h3v1h-3zM48 36h3v1h-3zM85 36h3v1h-3zM51 35h4v1h-4zM81 35h4v1h-4zM55 34h3v1h-3zM78 34h3v1h-3zM58 33h3v1h-3zM75 33h3v1h-3zM61 32h4v1h-4zM71 32h4v1h-4zM65 31h3v1h-3zM68 31h3v1h-3z"/>
+    </svg>
+  </div>
+</dialog>

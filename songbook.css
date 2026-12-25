@@ -1,5 +1,5 @@
 /* Keep the desk painted behind the radio, including its clock and wildlife. */
-html:has(#radio[open]) { overflow: hidden; }
+html:has(dialog[open]) { overflow: hidden; }
 #radio {
   position: fixed;
   inset: 0;
@@ -18,7 +18,7 @@ html:has(#radio[open]) { overflow: hidden; }
 /* One dimmer, whether the page arrived with the radio open or it was picked up. */
 #radio::backdrop { background: none; }
 .scrim { display: none; position: absolute; inset: 0; z-index: 5; background: #160e23a8; backdrop-filter: blur(5px); }
-.room:has(#radio[open]) .scrim { display: block; }
+.room:has(dialog[open]) .scrim { display: block; }
 #radio button { font: inherit; cursor: pointer; color: inherit; }
 #radio :focus-visible { outline: 3px solid #ffd17a; outline-offset: 2px; }
 #radio .case {

@@ -36,7 +36,7 @@ def check(base):
                 link = page.locator(".watch-original")
                 expect(link).to_have_attribute("href", "https://www.youtube.com/watch?v=" + song["youtubeId"])
                 assert page.locator("#radio").evaluate("e=>e.scrollWidth<=e.clientWidth")
-            page.locator(".desk-return").click()
+            page.locator("#radio .desk-return").click()
             expect(page.locator("#radio")).to_be_hidden()
             print(w, "passed", flush=True)
             page.close()

@@ -89,7 +89,7 @@ def check(base):
             page.locator(".timeline input").click()
             assert page.evaluate("receiver.time") > 5
             # The desk button, Escape and backdrop all restore the room.
-            page.locator(".desk-return").click()
+            page.locator("#radio .desk-return").click()
             expect(radio).to_be_hidden()
             page.go_forward()
             expect(radio).to_be_visible()
@@ -105,7 +105,7 @@ def check(base):
             assert page.evaluate("window.desk===document.querySelector('.room')")
             page.goto(base+"songbook/")
             expect(radio).to_be_visible()
-            page.locator(".desk-return").click()
+            page.locator("#radio .desk-return").click()
             page.wait_for_url(base)
             assert not errors, errors
             print(w, "passed", flush=True)

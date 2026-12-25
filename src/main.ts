@@ -1,7 +1,10 @@
+import { mountCompanion } from "./companion.js";
+import { mountDesk } from "./desk.js";
+import { mountPlayer } from "./player.js";
 import { mountRoom } from "./room.js";
-import { mountRadio } from "./songbook.js";
 
-// Every page is the same room. The address decides whether the radio is open.
+// Every page is the same room. The address decides which desk item is open.
 const room = document.querySelector<HTMLElement>(".room")!;
 mountRoom(room);
-mountRadio(room);
+mountPlayer(room, mountCompanion(room));
+mountDesk(room);

@@ -66,7 +66,7 @@ def check(url):
             assert page.evaluate("receiver.options.videoId") != "S9HdPi9Ikhk"
             page.locator(".previous").click()
             play.click()
-            page.locator(".desk-return").click()
+            page.locator("#radio .desk-return").click()
             expect(frame).to_have_count(0)
             # Reopening the receiver should mount exactly one fresh, paused player.
             page.locator(".tape").click()
