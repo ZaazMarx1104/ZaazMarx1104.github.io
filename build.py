@@ -23,7 +23,11 @@ CONTENT = ROOT / "content"
 STATIC = ROOT / "static"
 JS_BUILD = ROOT / "build" / "js"
 ROOM = "--cinema" not in sys.argv
-DIST = ROOT / ("dist-room" if "--room" in sys.argv else "dist")
+# Keep unpublished rows out of the Pages build and its routes.json.
+PREVIEW_SONGS = "--preview-songbook" in sys.argv
+# Only the dedicated receiver preview includes the archival test tape.
+VIDEO_TEST = "--video-test" in sys.argv
+DIST = ROOT / ("dist-video" if VIDEO_TEST else "dist-songbook" if PREVIEW_SONGS else "dist-room" if "--room" in sys.argv else "dist")
 
 YOUTUBE_ID = re.compile(
     r"(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})"
@@ -815,9 +819,26 @@ def main() -> int:
     home = render_index(site)
     if ROOM:
         layout = (ROOT / "room.html").read_text(encoding="utf-8")
+        # Keep the radio inside the room so the SPA can preserve both.
+        radio = (ROOT / "songbook.html").read_text(encoding="utf-8")
+        # The regular snapshot contains only checked rows. Drafts stay local.
+        source = ROOT / "songbook.local.json" if PREVIEW_SONGS else CONTENT / "songbook-links.json"
+        catalog = source.read_text(encoding="utf-8")
+        songs = json.loads(catalog)
+        if not isinstance(songs, list):
+            raise ValueError("Expected a list of songs")
+        # Only YouTube-ready entries belong in the radio, including in previews.
+        catalog = json.dumps([song for song in songs if song.get("youtubeId")])
+        if VIDEO_TEST:
+            sample = dict(id="apollo-11", kind="archive", title="Apollo 11", artist="NASA", collection="Mission archive",
+                          youtubeId="S9HdPi9Ikhk")
+            catalog = json.dumps([sample, *json.loads(catalog)])
+        radio = radio.replace("{{catalog}}", escape(catalog))
+        layout = layout.replace("{{songbook}}", radio)
         home = home._replace(view=View(layout.replace("{{name}}", e(site["name"]))))
         with (DIST / "styles.css").open("a", encoding="utf-8") as css:
             css.write((ROOT / "room.css").read_text(encoding="utf-8"))
+            css.write((ROOT / "songbook.css").read_text(encoding="utf-8"))
     routes = {"": home}
     for slug, entry in menu.items():
         routes[f"{slug}/"] = Route(

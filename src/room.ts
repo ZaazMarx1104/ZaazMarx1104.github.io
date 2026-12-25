@@ -823,13 +823,15 @@ export function mountRoom(room: HTMLElement) {
     clearTimeout(nap);
     kanji.classList.remove("dozing");
     kanji.setAttribute("aria-label", "Meet Kanji");
-    if (!motion.matches && !welcome.hidden) {
+    if (!motion.matches && !welcome.hidden && !room.classList.contains("listening")) {
       nap = window.setTimeout(() => {
         kanji.classList.add("dozing");
         kanji.setAttribute("aria-label", "Wake Kanji");
       }, 65000);
     }
   }
+  // Dancing counts as activity. Restart the nap timer when playback stops.
+  room.addEventListener("playbackchange", activity);
   function mode(next: "intro" | "sleep" | "desktop") {
     clearTimeout(sequence);
     clearTimeout(nap);
@@ -968,6 +970,7 @@ export function mountRoom(room: HTMLElement) {
     clearTimeout(sequence);
     clearTimeout(nap);
     clearTimeout(glance);
+    room.removeEventListener("playbackchange", activity);
     room.removeEventListener("pointerdown", interact);
     room.removeEventListener("keydown", interact);
     void audio?.close();

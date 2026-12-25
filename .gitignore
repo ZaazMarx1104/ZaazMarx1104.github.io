@@ -3,3 +3,8 @@ build/
 dist/
 __pycache__/
 dist-room/
+
+# Private catalog snapshot and the local review build.
+songbook.local.json
+dist-songbook/
+dist-video/
