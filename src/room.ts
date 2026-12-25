@@ -912,8 +912,9 @@ export function mountRoom(room: HTMLElement) {
   function interact(event: Event) {
     if (!kanji.contains(event.target as Node)) activity();
   }
-  let firstVisit = true;
-  try {
+  // Save the greeting for a visitor who can see the desk.
+  let firstVisit = !room.querySelector("dialog[open]");
+  if (firstVisit) try {
     firstVisit = !sessionStorage.getItem("kanji-intro");
     sessionStorage.setItem("kanji-intro", "seen");
   } catch { /* Storage is optional. */ }
@@ -929,7 +930,7 @@ export function mountRoom(room: HTMLElement) {
     const answer = document.createElement("div");
     const aboutKanji = /\b(?:are you|is kanji|you.re|you are) (?:an? )?(?:ai|artificial intelligence|bot|robot)\b/i.test(question);
     answer.textContent = aboutKanji ? "Technically. But I’m also pretty good at spotting sea lions." : example ??
-      "Live answers are coming soon. You can explore my work or read my résumé in the meantime.";
+      "Live answers are coming soon. You can read my résumé in the meantime.";
     const source = document.createElement("a");
     source.href = "resume.pdf";
     source.textContent = "Résumé";

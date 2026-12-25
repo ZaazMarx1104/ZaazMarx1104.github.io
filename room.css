@@ -1,16 +1,4 @@
 /* Room study. Coordinates match the painted desk in room.ts. */
-body:has(.room) :is(.site-header, .site-footer),
-.hero:has(.room) > :not(#panel) {
-  display: none;
-}
-.hero:has(.room),
-.hero > #panel:has(.room) {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  max-width: none;
-  margin: 0;
-}
 .room {
   --size: min(49vw, 75svh);
   --shell: #efc995;
@@ -279,7 +267,7 @@ body:has(.room) :is(.site-header, .site-footer),
   outline: 3px solid #ffdd86;
   outline-offset: 3px;
 }
-.objects a {
+.objects > * {
   position: absolute;
   width: var(--w);
   left: var(--x);

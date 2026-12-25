@@ -3,6 +3,7 @@ html:has(#radio[open]) { overflow: hidden; }
 #radio {
   position: fixed;
   inset: 0;
+  z-index: 6;
   width: min(94vw, 150svh, 1260px);
   max-width: none;
   max-height: 96dvh;
@@ -14,7 +15,10 @@ html:has(#radio[open]) { overflow: hidden; }
   overscroll-behavior: contain;
   container-type: inline-size;
 }
-#radio::backdrop { background: #160e23a8; backdrop-filter: blur(5px); }
+/* One dimmer, whether the page arrived with the radio open or it was picked up. */
+#radio::backdrop { background: none; }
+.scrim { display: none; position: absolute; inset: 0; z-index: 5; background: #160e23a8; backdrop-filter: blur(5px); }
+.room:has(#radio[open]) .scrim { display: block; }
 #radio button { font: inherit; cursor: pointer; color: inherit; }
 #radio :focus-visible { outline: 3px solid #ffd17a; outline-offset: 2px; }
 #radio .case {

@@ -1,4 +1,4 @@
-<div class="room">
+<div class="room" {{home}}>
   <canvas class="scenery" aria-hidden="true"></canvas>
   <canvas class="sea-lions" width="100" height="44" aria-hidden="true"></canvas>
   <div class="bridge-traffic" aria-hidden="true">
@@ -79,14 +79,13 @@
         <div class="suggestions">
           <button type="button" hidden value="Where has Aetazaz worked?" data-answer="Aetazaz is a founding product manager at WRTH in San Francisco. He previously worked on classroom technology at OneScreen Solutions.">Experience</button>
           <button type="button" hidden value="What AI projects has he built?" data-answer="At WRTH, Aetazaz built Oracle, an AI pricing engine that cut pricing time from 20 minutes to under a minute per item. He also co-founded Pressday, where AI agents handle operations for independent artists.">AI projects</button>
-          <a href="work/">My work <svg width=".8em" height=".8em" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M2 0h6v6H6V3L1 8 0 7l5-5H2z"/></svg></a>
         </div>
       </section>
     </div>
     <button type="button" class="power" hidden aria-label="Put Kanji to sleep"></button>
   </div>
   <nav class="objects" aria-label="Desk">
-    <a class="tape" href="songbook/">
+    <a class="tape" href="{{root}}songbook/">
       <svg viewBox="0 0 96 59" aria-hidden="true">
         <path fill="#211727" d="M0 9 9 1h87v48l-9 9H0z"/>
         <path fill="#d18b60" d="M5 9l7-6h80l-6 6z"/>
@@ -104,7 +103,7 @@
         <path fill="#e56045" d="M43 4h6v4h-6z"/>
       </svg><span>Songbook</span>
     </a>
-    <a class="journal" href="field-notes/">
+    <div class="journal">
       <svg viewBox="0 0 86 47" aria-hidden="true">
         <path fill="#2b1822" d="M2 29L24 6l60 7-19 32L2 37z"/>
         <path fill="#e9bc8b" d="M4 27l60 8 17-20v7L64 42 4 34z"/>
@@ -113,8 +112,8 @@
         <path stroke="#f7c783" stroke-width="2" d="M35 14l25 4m-24 0 17 3"/><path fill="#fdcc60" d="M20 35l6 1-6 8-2-3-5 1z"/>
         <path stroke="#342234" stroke-width="3" d="M45 3l36 26"/><path stroke="#ffdf92" stroke-width="2" d="M45 3l6 4m26 19 4 3"/>
       </svg><span>Field notes</span>
-    </a>
-    <a class="snapshots" href="inspirations/">
+    </div>
+    <div class="snapshots">
       <svg viewBox="-3 -2 75 72" aria-hidden="true">
         <g transform="translate(1 6) scale(1 .89) skewX(-7)">
           <g transform="rotate(12 33 36)">
@@ -156,8 +155,8 @@
           </g>
         </g>
       </svg><span>Inspirations</span>
-    </a>
-    <a class="letter-link" href="contact/">
+    </div>
+    <div class="letter-link">
       <svg viewBox="-1 -2 84 50" aria-hidden="true">
         <g transform="matrix(1 -.14 .29 .74 0 11)">
         <path fill="#9e594a" d="M1 3h68v39H1z"/><path fill="#e6a978" d="M1 1h68v38H1z"/>
@@ -165,8 +164,8 @@
         <circle fill="#9b342e" cx="35" cy="23" r="7"/><circle fill="#ce5233" cx="34" cy="22" r="5"/>
         </g>
       </svg><span>Contact</span>
-    </a>
-    <a class="cup" href="about/">
+    </div>
+    <div class="cup">
       <svg viewBox="-13 -21 70 78" aria-hidden="true">
         <ellipse cx="22" cy="46" rx="27" ry="10" fill="#351c29"/>
         <ellipse cx="22" cy="44" rx="27" ry="10" fill="#a15a41"/>
@@ -195,7 +194,7 @@
           <path fill="#ea7560" d="M21 35h2v3h-2z"/>
         </g>
       </svg><span>About</span>
-    </a>
+    </div>
   </nav>
   <div class="desk-clock">
     <div class="dial" role="slider" tabindex="0" aria-label="Room time" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" title="Drag to change time. Arrow keys adjust minutes, Page Up and Down change hours, Escape resets.">
@@ -216,5 +215,6 @@
     <span>↻ Drag</span>
     <button class="live" hidden>Reset</button>
   </div>
+  <div class="scrim" aria-hidden="true"></div>
   {{songbook}}
 </div>

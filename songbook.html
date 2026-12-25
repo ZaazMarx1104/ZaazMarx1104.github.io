@@ -1,8 +1,8 @@
 <!-- Native modal behavior keeps keyboard and pointer focus off the desk. -->
-<dialog id="radio" data-catalog="{{catalog}}" aria-label="Songbook">
+<dialog id="radio" {{attrs}} data-catalog="{{catalog}}" aria-label="Songbook">
   <div class="case">
     <header class="faceplate">
-      <button class="desk-return" type="button" autofocus>← Desk</button>
+      <a class="desk-return" href="{{root}}" autofocus>← Desk</a>
       <strong>Songbook</strong>
       <span>AS • 1104</span>
     </header>
@@ -36,6 +36,7 @@
         </div>
         <a class="watch-original" rel="external noreferrer">Watch on YouTube ↗</a>
         <div class="tape-note" role="status"></div>
+        <noscript><ul>{{songs}}</ul></noscript>
       </section>
       <section class="sidecar" aria-label="Kanji">
         <!-- Keep the conversation inside the radio's second CRT. -->
