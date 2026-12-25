@@ -9,7 +9,8 @@ from playwright.sync_api import expect, sync_playwright
 def check(base: str) -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
-        for path, item, link in [("songbook/", "#radio", ".tape"), ("contact/", "#letter", ".letter-link")]:
+        for path, item, link in [("songbook/", "#radio", ".tape"), ("contact/", "#letter", ".letter-link"),
+                                 ("about/", "#receipt", ".cup")]:
             # The served page already has the item open, before any script runs.
             page = browser.new_page(java_script_enabled=False)
             page.route("https://**", lambda route: route.abort())

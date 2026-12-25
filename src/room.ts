@@ -912,6 +912,13 @@ export function mountRoom(room: HTMLElement) {
   function interact(event: Event) {
     if (!kanji.contains(event.target as Node)) activity();
   }
+  // The receipt sends questions here.
+  room.addEventListener("askkanji", takeQuestion);
+  function takeQuestion() {
+    if (screen.dataset.mode) finish();
+    activity();
+    input.focus({ preventScroll: true });
+  }
   // Save the greeting for a visitor who can see the desk.
   let firstVisit = !room.querySelector("dialog[open]");
   if (firstVisit) try {
@@ -971,6 +978,7 @@ export function mountRoom(room: HTMLElement) {
     clearTimeout(glance);
     room.removeEventListener("pointerdown", interact);
     room.removeEventListener("keydown", interact);
+    room.removeEventListener("askkanji", takeQuestion);
     void audio?.close();
     wildlife.dispose();
     observer.disconnect();

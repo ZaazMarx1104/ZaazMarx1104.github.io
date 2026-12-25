@@ -1,0 +1,39 @@
+{
+  "order": ["Product Engineer", "Musician", "Researcher"],
+  "experience": [
+    {
+      "place": "WRTH", "when": "May 2026 to now", "what": "Founding Product Manager, San Francisco",
+      "detail": "Owns 4 product segments serving 100+ businesses. Built Oracle, an AI pricing engine, and an LLM pipeline that cleans up messy data migrations."
+    },
+    {
+      "place": "OneScreen Solutions", "when": "Oct 2022 to Dec 2023", "what": "Product Manager, San Diego",
+      "detail": "Led an AI teaching assistant from 0 to 1 and planned the launch of an AI note-taking tool for classrooms."
+    },
+    {
+      "place": "RedCubez", "when": "Jun to Aug 2022", "what": "Product Management Intern",
+      "detail": "Wrote PRDs for two consumer apps from user research and Figma wireframes."
+    },
+    {
+      "place": "Pressday", "when": "Project", "what": "Co-founder",
+      "detail": "An AI-run record label whose agents handle operations for independent artists."
+    }
+  ],
+  "education": [
+    { "place": "SJSU", "when": "2024 to 2026", "what": "Master’s in Engineering Management, GPA 3.7" },
+    { "place": "NUST, Islamabad", "when": "2018 to 2022", "what": "Bachelor’s in Computer Science" }
+  ],
+  "skills": [
+    { "place": "Product", "what": "Customer discovery, PRDs, user stories, A/B testing, go-to-market, user acceptance testing" },
+    { "place": "AI", "what": "RAG, MCP, AI agents, LLM pipelines, machine learning" },
+    { "place": "Languages", "what": "TypeScript, JavaScript, Python, SQL" },
+    { "place": "Web and data", "what": "React, Next.js, FastAPI, PostgreSQL, Supabase, Databricks, Docker" },
+    { "place": "Tools", "what": "Figma, Jira, Power BI, Excel, Streamlit" }
+  ],
+  "achievements": [
+    { "place": "20 min → under 1", "what": "Time to price an item with Oracle at WRTH" },
+    { "place": "2–3 days → 2 hours", "what": "Data migration time at WRTH, with 80%+ fewer compliance errors" },
+    { "place": "70% fewer", "what": "Vendor shipping errors after WRTH’s Whatnot inventory sync" },
+    { "place": "Patent application", "what": "Filed as co-inventor of an AI teaching assistant with 3,000+ users" },
+    { "place": "20,000+ weekly users", "what": "Reached by OneScreen’s AI note-taking tool for classrooms" }
+  ]
+}

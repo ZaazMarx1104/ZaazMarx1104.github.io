@@ -16,8 +16,8 @@ npm run serve      # http://localhost:8000
 The site is one pixel-art room (`room.html`, `room.css`, `src/room.ts`).
 `/` is the desk. `/songbook/` is the same room served with the radio already
 open (`songbook.html`, `songbook.css`, `src/player.ts`), and `/contact/` with
-the envelope open (`letter.html`, `letter.css`), so no other page ever shows
-first. `src/desk.ts` matches the address to the open item. Any other address lands on the desk.
+the envelope open (`letter.html`, `letter.css`), and `/about/` with the coffee
+receipt open (`receipt.html`, `receipt.css`), so no other page ever shows first. `src/desk.ts` matches the address to the open item. Any other address lands on the desk.
 
 The other desk objects don't open anything yet. `content/projects.json` and
 `content/inspirations.json` are kept for when they do.
@@ -26,8 +26,12 @@ The other desk objects don't open anything yet. `content/projects.json` and
 
 - `content/site.json`: `name`, `role`, `description`, `custom_domain`, and the email
   and LinkedIn links in the letter.
+- `content/resume.json`: the lines on the coffee receipt. Keep it in step with
+  `static/resume.pdf`.
 - `content/songbook-links.json`: the radio's songs, each with a `youtubeId`.
 - Kanji's answers are in `room.html` and `src/room.ts`.
+- The QR code in `receipt.html` points at the live contact page. Redraw it if
+  the site moves to a new address.
 - Put your resume at `static/resume.pdf`.
 
 ## Tests

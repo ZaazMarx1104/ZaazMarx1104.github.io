@@ -1,0 +1,75 @@
+<!-- The receipt that came with the coffee. Its lines come from content/resume.json. -->
+<dialog id="receipt" {{attrs}} aria-labelledby="receipt-title">
+  <a class="desk-return" href="{{root}}" autofocus>← Desk</a>
+  <div class="counter">
+    <section class="server" aria-label="Kanji">
+      <div class="bubble">
+        <strong>Kanji</strong>
+        <p>He said I could tell you anything about him.</p>
+        <p>Well, almost anything.</p>
+      </div>
+      <!-- Kanji reading at a café table. He leans over to the straw for a sip. -->
+      <svg class="cafe" viewBox="-3 14 104 60" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#6e3536" d="M-3 58h104v16H-3z"/><path fill="#b96943" d="M-3 58h104v13H-3z"/><path fill="#e09a6a" d="M-3 58h104v1H-3z"/>
+        <path fill="#8d4a3a" d="M60 63h20v2H60zM18 68h42v2H18z"/>
+        <g class="lean">
+          <g transform="translate(8 27)">
+            {{kanji}}
+            <!-- Lids lowered towards the page, and a small smile. -->
+            <path class="lids" fill="#38223b" d="M25 8h13v3H25z"/>
+            <path class="lids" fill="#ffca7a" d="M29 13h1v1h-1zM33 13h1v1h-1z"/>
+          </g>
+        </g>
+        <!-- The cup, with a bendy straw that reaches him. -->
+        <g transform="translate(79.2 43.4) scale(-.42 .42)">{{cup}}</g>
+        <path fill="#287875" d="M52 37h16v5h-2v-3H52z"/><path fill="#96e2bf" d="M52 37h15v1H52z"/>
+        <path class="sipping" fill="#b96943" d="M52 38h15v4h-1v-3H52z"/>
+        <!-- His book, standing open. It hides his bottom third, so he reads over the top. -->
+        <path fill="#fff3da" d="M20 46h9v-1h9v1h2v-1h9v1h9v3H20z"/>
+        <!-- One page on its way over, frame by frame. -->
+        <g class="flip" style="--n:0"><path fill="#fff3da" d="M21 43h6v1h6v1h6v3H21z"/><path fill="#d9b48f" d="M21 43h6v1h-6z"/></g><g class="flip" style="--n:1"><path fill="#fff3da" d="M27 41h4v1h3v2h3v1h2v3H27z"/><path fill="#d9b48f" d="M27 41h4v1h-4zM27 41h1v5h-1z"/></g><g class="flip" style="--n:2"><path fill="#fff3da" d="M36 42h6v6h-6z"/><path fill="#d9b48f" d="M36 42h6v1h-6z"/></g><g class="flip" style="--n:3"><path fill="#fff3da" d="M47 41h4v7h-4zM44 42h3v6h-3zM41 44h3v4h-3zM39 45h2v3h-2z"/><path fill="#d9b48f" d="M47 41h4v1h-4zM50 41h1v5h-1z"/></g><g class="flip" style="--n:4"><path fill="#fff3da" d="M51 43h6v5h-6zM45 44h6v4h-6zM39 45h6v3h-6z"/><path fill="#d9b48f" d="M51 43h6v1h-6z"/></g>
+        <path fill="#5f2429" d="M19 47h10v-1h9v-1h2v1h9v1h10v22H49v1h-9v1h-2v-1h-9v-1H19z"/>
+        <path fill="#a8443a" d="M20 48h10v-1h7v22h-7v-1H20zM41 47h7v1h10v20H48v1h-7z"/>
+        <path fill="#c25a48" d="M20 48h10v-1h7v1h-6v1H20zM41 47h7v1h10v1H47v-1h-6z"/>
+        <path fill="#7d3034" d="M38 46h2v24h-2z"/>
+        <path fill="#ffc97e" d="M38 50h2v1h-2zM38 65h2v1h-2zM45 53h9v1h-9zM47 56h5v1h-5zM49 59h1v1h1v1h1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h1v-1h1z"/>
+      </svg>
+      <ul>
+        <li><a href="{{root}}" data-ask>Ask me about him</a></li>
+        <li><a href="{{root}}{{resume}}" download="{{name}} Resume.pdf">Download his résumé</a></li>
+        <li><a href="{{root}}contact/">Say hello</a></li>
+      </ul>
+    </section>
+    <article class="paper">
+      <header>
+        <h2 id="receipt-title">Corgi Coffee</h2>
+        <p>San Francisco</p>
+      </header>
+      <section>
+        <p>Order #1104</p>
+        <h3>{{name}}</h3>
+        <ul class="order">{{order}}</ul>
+      </section>
+      <section class="sections">{{sections}}</section>
+      <section>
+        <p class="line"><span>Extra curiosity</span><span>$0</span></p>
+        <p class="line"><span>Extra wonder</span><span>$0</span></p>
+      </section>
+      <div class="actions">
+        <a href="{{root}}{{resume}}" download="{{name}} Resume.pdf">Download résumé</a>
+        <a href="{{root}}contact/">Get in touch</a>
+      </div>
+      <details class="barcode">
+        <summary>
+          <svg viewBox="-4 0 65 14" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v14h-2zM3 0h1v14h-1zM6 0h3v14h-3zM11 0h2v14h-2zM16 0h1v14h-1zM19 0h1v14h-1zM22 0h1v14h-1zM25 0h1v14h-1zM29 0h2v14h-2zM33 0h2v14h-2zM36 0h3v14h-3zM41 0h1v14h-1zM44 0h2v14h-2zM49 0h3v14h-3zM53 0h1v14h-1zM55 0h2v14h-2z"/></svg>
+          <span>Scan for my card</span>
+        </summary>
+        <div class="card">
+          <!-- QR code for https://zaazmarx1104.github.io/contact/ -->
+          <svg viewBox="-4 -4 37 37" shape-rendering="crispEdges" role="img" aria-label="QR code for my contact page"><path d="M0 0h7v1h-7zM10 0h1v1h-1zM13 0h2v1h-2zM18 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h6v1h-6zM16 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM12 2h1v1h-1zM14 2h2v1h-2zM19 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h3v1h-3zM16 3h2v1h-2zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM19 4h2v1h-2zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM16 7h1v1h-1zM18 7h3v1h-3zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h3v1h-3zM12 8h2v1h-2zM15 8h3v1h-3zM19 8h1v1h-1zM21 8h2v1h-2zM25 8h3v1h-3zM0 9h2v1h-2zM4 9h2v1h-2zM7 9h1v1h-1zM9 9h1v1h-1zM13 9h3v1h-3zM17 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM0 10h1v1h-1zM2 10h1v1h-1zM4 10h3v1h-3zM9 10h3v1h-3zM13 10h3v1h-3zM18 10h1v1h-1zM22 10h1v1h-1zM1 11h1v1h-1zM8 11h1v1h-1zM14 11h3v1h-3zM18 11h1v1h-1zM20 11h2v1h-2zM25 11h1v1h-1zM0 12h2v1h-2zM3 12h2v1h-2zM6 12h2v1h-2zM11 12h4v1h-4zM16 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM28 12h1v1h-1zM2 13h2v1h-2zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h2v1h-2zM13 13h1v1h-1zM15 13h2v1h-2zM19 13h1v1h-1zM22 13h3v1h-3zM27 13h2v1h-2zM0 14h3v1h-3zM6 14h1v1h-1zM9 14h1v1h-1zM13 14h4v1h-4zM21 14h1v1h-1zM23 14h4v1h-4zM0 15h1v1h-1zM2 15h4v1h-4zM7 15h1v1h-1zM10 15h2v1h-2zM13 15h3v1h-3zM20 15h3v1h-3zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM0 16h2v1h-2zM3 16h1v1h-1zM6 16h1v1h-1zM8 16h5v1h-5zM14 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM25 16h2v1h-2zM0 17h1v1h-1zM2 17h1v1h-1zM4 17h2v1h-2zM8 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM15 17h2v1h-2zM18 17h2v1h-2zM21 17h4v1h-4zM26 17h3v1h-3zM0 18h3v1h-3zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM13 18h3v1h-3zM18 18h2v1h-2zM21 18h2v1h-2zM24 18h2v1h-2zM28 18h1v1h-1zM0 19h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h2v1h-2zM14 19h2v1h-2zM18 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h2v1h-2zM9 20h1v1h-1zM15 20h1v1h-1zM17 20h2v1h-2zM20 20h5v1h-5zM26 20h3v1h-3zM8 21h2v1h-2zM12 21h2v1h-2zM15 21h1v1h-1zM17 21h4v1h-4zM24 21h2v1h-2zM0 22h7v1h-7zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h5v1h-5zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h3v1h-3zM15 23h2v1h-2zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h1v1h-1zM16 24h1v1h-1zM19 24h7v1h-7zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h4v1h-4zM15 25h1v1h-1zM17 25h3v1h-3zM21 25h1v1h-1zM25 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM9 26h1v1h-1zM12 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM22 26h6v1h-6zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM25 27h2v1h-2zM28 27h1v1h-1zM0 28h7v1h-7zM8 28h3v1h-3zM12 28h2v1h-2zM17 28h1v1h-1zM21 28h1v1h-1zM25 28h2v1h-2z"/></svg>
+          <p>Point your phone’s camera here to reach me, or <a href="{{root}}aetazaz-siddiqi.vcf" download>save my contact card</a>.</p>
+        </div>
+      </details>
+    </article>
+  </div>
+</dialog>

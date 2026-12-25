@@ -28,7 +28,7 @@ FONTS = (
     "&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400"
     "&family=Silkscreen&display=swap"
 )
-STYLES = [STATIC / "styles.css", ROOT / "room.css", ROOT / "songbook.css", ROOT / "letter.css"]
+STYLES = [STATIC / "styles.css", ROOT / "room.css", ROOT / "songbook.css", ROOT / "letter.css", ROOT / "receipt.css"]
 
 
 def e(value: str) -> str:
@@ -48,13 +48,39 @@ def catalog() -> list[dict]:
     return songs
 
 
+def receipt(resume: dict) -> tuple[str, str]:
+    """The order lines and the sections a recruiter can unfold."""
+    order = "".join(f"<li>1 × {e(line)}</li>" for line in resume["order"])
+    sections = ""
+    for name in ("experience", "education", "skills", "achievements"):
+        rows = "".join(
+            f'<li><p class="line"><strong>{e(row["place"])}</strong><span>{e(row.get("when", ""))}</span></p>'
+            f'<p>{e(row["what"])}</p>' + (f'<p class="detail">{e(row["detail"])}</p>' if row.get("detail") else "") + "</li>"
+            for row in resume[name]
+        )
+        # Work history is what most visitors came for.
+        opened = " open" if name == "experience" else ""
+        sections += f"<details{opened}><summary>{name.title()}</summary><ul>{rows}</ul></details>"
+    return order, sections
+
+
+def vcard(site: dict, resume: dict) -> str:
+    first, last = site["name"].split(" ", 1)
+    return "\r\n".join([
+        "BEGIN:VCARD", "VERSION:3.0", f"N:{last};{first};;;", f'FN:{site["name"]}', f'TITLE:{resume["order"][0]}',
+        f'EMAIL;TYPE=INTERNET:{site["links"]["email"]}', f'URL:{site["links"]["linkedin"]}',
+        f'URL:{site["links"]["github"]}', "END:VCARD", "",
+    ])
+
+
 # ---------------------------------------------------------------- pages
 
 
-def render(site: dict, songs: list[dict], prefix: str, current: str = "") -> str:
+def render(site: dict, songs: list[dict], resume: dict, prefix: str, current: str = "") -> str:
     """The room, with the item at `current` already open."""
     home = f'{site["name"]}, {site["role"]}'
-    titles = {"songbook": f'Songbook | {site["name"]}', "contact": f'Contact | {site["name"]}'}
+    titles = {"songbook": f'Songbook | {site["name"]}', "contact": f'Contact | {site["name"]}',
+              "about": f'About | {site["name"]}'}
     title = titles.get(current, home)
     description = site["description"]
 
@@ -71,8 +97,19 @@ def render(site: dict, songs: list[dict], prefix: str, current: str = "") -> str
     room = (ROOT / "room.html").read_text(encoding="utf-8")
     room = room.replace("{{home}}", f'data-root="{{{{root}}}}" data-title="{e(home)}"')
     room = room.replace("{{songbook}}", radio).replace("{{letter}}", item("letter.html", "contact"))
+    # The receipt borrows Kanji and the cup as they are drawn on the desk.
+    kanji = re.search(r'<svg[^>]*class="buddy"[^>]*>(.*?)</svg>', room, re.S).group(1)
+    # He is awake and busy, so leave out the sparkles and the snoring.
+    kanji = re.sub(r'<path class="zzz".*?/>', "", kanji.replace(re.search(r"<path.*?/>", kanji).group(), "", 1))
+    cup = re.search(r'<a class="cup"[^>]*>\s*<svg[^>]*>(.*?)</svg>', room, re.S).group(1)
+    # Its saucer stays on the desk, and the receipt draws a longer straw.
+    cup = re.sub(r'<ellipse.*?/>|<path fill="#(287875|96e2bf)".*?/>', "", cup)
+    order, sections = receipt(resume)
+    paper = item("receipt.html", "about").replace("{{kanji}}", kanji).replace("{{cup}}", cup)
+    paper = paper.replace("{{order}}", order).replace("{{sections}}", sections)
+    room = room.replace("{{receipt}}", paper)
     room = room.replace("{{name}}", e(site["name"]))
-    for key in ("email", "linkedin"):
+    for key in ("email", "linkedin", "resume"):
         room = room.replace("{{" + key + "}}", e(site["links"][key]))
     scripts = "".join(
         f'<link rel="modulepreload" href="{{{{root}}}}assets/{f.name}">' for f in sorted(JS_BUILD.glob("*.js"))
@@ -119,13 +156,15 @@ def main() -> int:
         print("build/js missing: run `npx tsc` first", file=sys.stderr)
         return 1
     site = json.loads((CONTENT / "site.json").read_text(encoding="utf-8"))
+    resume = json.loads((CONTENT / "resume.json").read_text(encoding="utf-8"))
     songs = catalog()
     pages = {
-        "index.html": render(site, songs, ""),
-        "songbook/index.html": render(site, songs, "../", "songbook"),
-        "contact/index.html": render(site, songs, "../", "contact"),
+        "index.html": render(site, songs, resume, ""),
+        "songbook/index.html": render(site, songs, resume, "../", "songbook"),
+        "contact/index.html": render(site, songs, resume, "../", "contact"),
+        "about/index.html": render(site, songs, resume, "../", "about"),
         # Retired pages land on the desk.
-        "404.html": render(site, songs, "/"),
+        "404.html": render(site, songs, resume, "/"),
     }
 
     for name, html in pages.items():
@@ -141,6 +180,7 @@ def main() -> int:
     for name, html in pages.items():
         write(DIST / name, html)
     write(DIST / "styles.css", "\n".join(f.read_text(encoding="utf-8") for f in STYLES))
+    (DIST / "aetazaz-siddiqi.vcf").write_bytes(vcard(site, resume).encode())
     # GitHub Pages: skip Jekyll; set the custom domain once there is one.
     write(DIST / ".nojekyll", "")
     if site.get("custom_domain"):

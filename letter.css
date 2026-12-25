@@ -16,7 +16,7 @@
   color: #38222f;
 }
 #letter::backdrop { background: none; }
-#letter .desk-return {
+:is(#letter, #receipt) .desk-return {
   display: inline-block;
   padding: .5em .9em;
   background: #30202e;

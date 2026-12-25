@@ -1,0 +1,174 @@
+/* A coffee receipt, with Kanji keeping the cup company. */
+#receipt {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  width: min(100vw, 62rem);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 1.25rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: none;
+  border: 0;
+  color: #38222f;
+  --ink: #38222f;
+  --rust: #8f3617;
+}
+#receipt::backdrop { background: none; }
+#receipt :focus-visible { outline: 3px solid #c04a26; outline-offset: 2px; }
+#receipt .desk-return { grid-area: 1 / 2; position: sticky; top: 0; z-index: 2; }
+#receipt .desk-return:focus-visible { outline-color: #ffd17a; }
+#receipt :is(h2, h3, p, ul) { margin: 0; }
+#receipt ul { padding: 0; list-style: none; }
+/* Clicking between the paper and Kanji still lands on the dialog, which closes it. */
+#receipt[open] {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 27rem) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  justify-items: start;
+}
+.counter { display: contents; }
+
+/* The paper. Labels are pixels, everything to be read is Literata. */
+.paper {
+  grid-area: 1 / 1 / 3 / 2;
+  width: 100%;
+  padding: 2rem clamp(1.2rem, 5vw, 2rem) 2.4rem;
+  background: #fff3da;
+  font: 1rem/1.5 var(--body);
+  /* Torn along the bottom edge in 4px steps. */
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+    linear-gradient(90deg, #000 75%, #0000 0) 0 calc(100% - 4px) / 16px 4px repeat-x,
+    linear-gradient(90deg, #0000 25%, #000 0 50%, #0000 0) 0 100% / 16px 4px repeat-x;
+}
+.paper :is(h2, h3, header p, .order, summary, .actions a), .paper > section > p { font-family: var(--pixel); }
+.paper header { text-align: center; }
+.paper h2 { font-size: clamp(1.35rem, 6vw, 1.75rem); color: var(--rust); }
+.paper h3 { font-size: 1.15rem; }
+.paper > section { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 2px dashed #b98a6c; }
+#receipt .order { margin-top: .6rem; }
+.line { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 1rem; }
+.line span + span, .line strong + span { flex: none; }
+.sections summary {
+  display: flex;
+  justify-content: space-between;
+  padding: .35rem 0;
+  color: var(--rust);
+  cursor: pointer;
+}
+.sections summary::-webkit-details-marker, .barcode summary::-webkit-details-marker { display: none; }
+.sections summary::after { content: "+"; }
+.sections [open] > summary::after { content: "-"; }
+.sections summary:hover { color: var(--ink); }
+.sections li { padding: .4rem 0 .6rem; }
+.sections li .line span { font-size: .85rem; color: #6d4a48; }
+.sections .detail { margin-top: .2rem !important; font-size: .94rem; color: #5b3d40; }
+.actions { display: grid; gap: .6rem; margin-top: 1.3rem; }
+.room .actions a {
+  padding: .7em 1em;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  text-align: center;
+}
+.room .actions a:first-child { background: #f08a5d; box-shadow: 0 4px #9b442f; }
+.room .actions a:hover { background: #ffd79c; }
+.barcode { margin-top: 1.5rem; text-align: center; }
+.barcode summary { display: block; font-family: var(--pixel); cursor: pointer; font-size: .8rem; }
+.barcode summary svg { display: block; width: 100%; height: 3.5rem; margin-bottom: .4rem; }
+.barcode summary:hover { color: var(--rust); }
+.barcode path { fill: currentColor; }
+.barcode .card svg { display: block; width: min(100%, 12rem); margin: .8rem auto; background: #fff; }
+.room .card a { color: var(--rust); text-decoration: underline; text-underline-offset: .2em; }
+
+/* Kanji and the cup stay in view while the receipt scrolls. */
+.server { grid-area: 2 / 2; position: sticky; top: 3.5rem; width: 100%; padding-top: 1rem;
+  /* Shrink the scene on short windows, so all three links stay on screen. */
+  --scene: min(100%, max(14rem, (100vh - 520px) * 1.73));
+}
+.bubble {
+  --b: #30202e;
+  position: relative;
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  background: #fff3da;
+  /* Notched pixel corners. */
+  margin: 6px;
+  box-shadow: 0 -6px var(--b), 0 6px var(--b), -6px 0 var(--b), 6px 0 var(--b);
+  font: 1.45rem/1.4 var(--body);
+}
+.bubble strong { font: 400 .9rem/1 var(--pixel); color: var(--rust); }
+#receipt .bubble p { margin-top: .6rem; }
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--scene) * .1 - 20px);
+  width: 40px;
+  height: 30px;
+  background: linear-gradient(#fff3da 0 0) 6px 0 / 28px 12px no-repeat, linear-gradient(#fff3da 0 0) 6px 12px / 18px 6px no-repeat,
+    linear-gradient(#fff3da 0 0) 6px 18px / 8px 6px no-repeat, linear-gradient(var(--b) 0 0) 0 0 / 40px 12px no-repeat,
+    linear-gradient(var(--b) 0 0) 0 12px / 30px 6px no-repeat, linear-gradient(var(--b) 0 0) 0 18px / 20px 6px no-repeat,
+    linear-gradient(var(--b) 0 0) 0 24px / 12px 6px no-repeat;
+}
+.cafe {
+  display: block;
+  width: var(--scene);
+  margin: 1.9rem auto 1.1rem;
+  overflow: visible;
+}
+.lean { transform-origin: 55px 62px; }
+.cafe :is(.closed-eyes, .sipping, .flip) { display: inline; opacity: 0; }
+.cafe .closed-eyes { translate: 0 -3px; }
+.server ul { display: grid; gap: .5rem; }
+.server li a {
+  display: block;
+  padding: .6em .9em;
+  background: #30202e;
+  border: 2px solid #734450;
+  color: #ffdfac;
+  font: 1rem/1.4 var(--pixel);
+}
+.server li a::before { content: "▸ "; }
+.room .server li a:hover { background: #ffdaa0; color: #331e2b; }
+#receipt .server :focus-visible { outline-color: #ffd17a; }
+
+/* On a phone Kanji introduces the receipt, which already has the other links. */
+@media (max-width: 46rem) {
+  #receipt { padding: .9rem; }
+  #receipt[open] { grid-template: none / minmax(0, 27rem); justify-content: center; row-gap: 1.2rem; }
+  #receipt :is(.paper, .server, .desk-return) { grid-area: auto; }
+  .server { position: static; padding: 0; display: grid; grid-template-columns: clamp(6.5rem, 36vw, 9.5rem) minmax(0, 1fr); gap: .4rem 1rem; align-items: center; }
+  /* Crop to Kanji and the cup. */
+  .cafe { order: -1; width: 100%; margin: 0; aspect-ratio: 74 / 60; overflow: hidden; }
+  .server li:not(:first-child) { display: none; }
+  .bubble { font-size: 1.02rem; padding: .8rem .9rem; }
+  .bubble::after { display: none; }
+  .server ul { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #receipt[open] .paper { animation: print .7s steps(16) .45s backwards; }
+  .barcode[open] .card { animation: print .5s steps(10) backwards; }
+}
+/* One sip every eleven seconds. The first lands between his two lines. */
+@media (prefers-reduced-motion: no-preference) {
+  .lean { animation: lean 11s infinite; }
+  .cafe .lids { animation: put-away 11s step-end infinite; }
+  .cafe :is(.sipping, .closed-eyes) { animation: bring-out 11s step-end infinite; }
+  .cafe .eyes { animation: put-away 11s step-end infinite, read 2s step-end infinite; }
+  .flip { animation: flip 2s calc(1.5s + var(--n) * .09s) step-end infinite; }
+  .bubble p + p { animation: wait 4.8s step-end; }
+}
+@keyframes lean {
+  0%, 16%, 42% { transform: none; animation-timing-function: steps(5); }
+  20%, 38% { transform: translateX(5px) rotate(14deg); animation-timing-function: steps(5); }
+}
+@keyframes put-away { 18%, 40% { opacity: 0; } 40.1% { opacity: 1; } }
+@keyframes bring-out { 18% { opacity: 1; } 40% { opacity: 0; } }
+/* He faces us, so he reads and turns pages the other way round. */
+@keyframes read { from { translate: 1px 0; } 25% { translate: 0 0; } 50% { translate: -1px 0; } }
+@keyframes flip { from { opacity: 1; } 4.5% { opacity: 0; } }
+@keyframes wait { from { opacity: 0; } }
+@keyframes print { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
