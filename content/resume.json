@@ -14,8 +14,8 @@
       "detail": "Wrote PRDs for two consumer apps from user research and Figma wireframes."
     },
     {
-      "place": "Pressday", "when": "Project", "what": "Co-founder",
-      "detail": "An AI-run record label whose agents handle operations for independent artists."
+      "place": "Kanji", "when": "Project", "what": "Portfolio companion",
+      "detail": "The pixel-art computer who hosts this site. Built in TypeScript, HTML and CSS, and shipped with GitHub Actions."
     }
   ],
   "education": [
@@ -26,8 +26,9 @@
     { "place": "Product", "what": "Customer discovery, PRDs, user stories, A/B testing, go-to-market, user acceptance testing" },
     { "place": "AI", "what": "RAG, MCP, AI agents, LLM pipelines, machine learning" },
     { "place": "Languages", "what": "TypeScript, JavaScript, Python, SQL" },
-    { "place": "Web and data", "what": "React, Next.js, FastAPI, PostgreSQL, Supabase, Databricks, Docker" },
-    { "place": "Tools", "what": "Figma, Jira, Power BI, Excel, Streamlit" }
+    { "place": "Web and data", "what": "React, Next.js, HTML, CSS, FastAPI, PostgreSQL, Supabase, Databricks" },
+    { "place": "Shipping", "what": "CI/CD, GitHub Actions, Git, Docker" },
+    { "place": "Tools", "what": "Claude Code, Figma, Jira, Power BI, Excel, Streamlit" }
   ],
   "achievements": [
     { "place": "20 min → under 1", "what": "Time to price an item with Oracle at WRTH" },

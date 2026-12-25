@@ -32,7 +32,8 @@ The other desk objects don't open anything yet. `content/projects.json` and
 - Kanji's answers are in `room.html` and `src/room.ts`.
 - The QR code in `receipt.html` points at the live contact page. Redraw it if
   the site moves to a new address.
-- Put your resume at `static/resume.pdf`.
+- `docs/resume.html` is the source of `static/resume.pdf`. Edit it, then print it
+  to that file from Chrome with headers and footers off.
 
 ## Tests
 

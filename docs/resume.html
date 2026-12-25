@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Source of static/resume.pdf. Print it from Chrome with headers and footers off.
+     Keep it in step with content/resume.json. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Muhammad Aetazaz Siddiqi Resume</title>
+<style>
+@page { size: letter; margin: .6in 1in; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font: 10.4pt/1.47 Arial, "Liberation Sans", sans-serif; color: #000; }
+header { text-align: center; font-size: 11.6pt; line-height: 1.4; margin-bottom: 11pt; }
+h1 { font-size: 15pt; line-height: 1.6; }
+a { color: #0563c1; }
+h2 { font-size: 10.4pt; margin-top: 11pt; break-after: avoid; }
+h3 { display: flex; justify-content: space-between; font-size: 10.4pt; font-weight: 400; font-style: italic; break-after: avoid; }
+ul + h3 { margin-top: 9pt; }
+ul { padding-left: .45in; }
+li { padding-left: 0; break-inside: avoid; }
+li::marker { content: "•  "; }
+.dated em { font-style: normal; white-space: nowrap; }
+.dated li > span { display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header>
+<h1>Muhammad Aetazaz Siddiqi</h1>
+<p>siddiqiaetazaz@gmail.com | <a href="https://www.linkedin.com/in/aetazazsiddiqi">linkedin.com/in/aetazazsiddiqi</a> | <a href="https://github.com/ZaazMarx1104">github.com/ZaazMarx1104</a></p>
+<p>San Francisco, California</p>
+</header>
+
+<h2>Education &amp; Certificates</h2>
+<ul class="dated">
+<li><span><em>Master’s Degree in Engineering Management from SJSU, GPA 3.7</em> <em>Jan 2024 to May 2026</em></span></li>
+<li><span><em>Bachelor’s Degree in Computer Science from NUST, Islamabad</em> <em>Sept 2018 to June 2022</em></span></li>
+</ul>
+
+<h2>Skills</h2>
+<ul>
+<li><b>Product:</b> Customer discovery, PRDs, user stories, A/B testing, go-to-market, user acceptance testing</li>
+<li><b>AI:</b> RAG, MCP, AI agents, LLM pipelines, machine learning</li>
+<li><b>Languages:</b> TypeScript, JavaScript, Python, SQL</li>
+<li><b>Web and data:</b> React, Next.js, HTML, CSS, FastAPI, PostgreSQL, Supabase, Databricks</li>
+<li><b>Shipping:</b> CI/CD, GitHub Actions, Git, Docker</li>
+<li><b>Tools:</b> Claude Code, Figma, Jira, Power BI, Excel, Streamlit</li>
+</ul>
+
+<h2>Work History</h2>
+<h3><span>Founding Product Manager at WRTH, San Francisco, CA</span> <span>May 2026 to Current</span></h3>
+<ul>
+<li>Owned 4 product segments serving 100+ businesses, writing epics and user stories and managing the Jira backlog and release timelines</li>
+<li>Built Oracle, an AI pricing engine using Python, Databricks and Google Lens, taking it from a live-event trial through v0 and v1 and cutting item pricing from 20 minutes to under 1 minute</li>
+<li>Shipped a Gemini-based LLM pipeline that validated messy CSV exports, reducing migration time from 2–3 days to within 2 hours and compliance-related errors by 80%+</li>
+<li>Took the Whatnot inventory sync from 12 customer discovery interviews to customer delivery, cutting vendor-side shipping errors by 70%</li>
+<li>Presented WRTH’s fee and tax plan to the C-suite and won approval on policy to get users paid 10% more than with competitors</li>
+<li>Partnered with Legal on WRTH’s seller tax policy, preventing tax mishandling for art vendors that sold $2.5M+ in inventory</li>
+<li>Pulled item data with SQL for KPI dashboards used in 5+ investor meetings</li>
+<li>Ran user acceptance testing across 12+ product variations before launch, then 20+ kickoff calls that lowered support calls by 15%</li>
+</ul>
+<h3><span>Product Manager at OneScreen Solutions, San Diego, CA</span> <span>Oct 2022 to Dec 2023</span></h3>
+<ul>
+<li>Led 0-1 development of an AI-based teaching assistant that gained 3,000+ users and a filed patent application as a co-inventor</li>
+<li>Planned the go-to-market strategy for an AI-based note-taking tool for classrooms that reached 20,000+ weekly active users</li>
+<li>Raised T7 onboarding conversion 20% through A/B tests with Figma prototypes and SQL, replacing a required demo with self-service</li>
+<li>Tracked quality and returns for T7, a $10M+ revenue interactive display, in Power BI and Excel with firmware teams</li>
+</ul>
+<h3><span>Product Management Intern at RedCubez Inc., PK</span> <span>Jun 2022 to Aug 2022</span></h3>
+<ul>
+<li>Wrote PRDs using user research and Figma wireframes for two consumer apps, increasing DrinkWater’s weekly active users by 8%</li>
+</ul>
+
+<h2>Projects</h2>
+<h3><span>Kanji, Portfolio Companion</span></h3>
+<ul>
+<li>Designed and built a pixel-art computer character who hosts my interactive portfolio, with prepared answers about my experience and a built-in music player</li>
+<li>Developed it in TypeScript, HTML and CSS without a framework, with a Python build script and CI/CD through GitHub Actions</li>
+</ul>
+<h3><span>DJ Auto</span></h3>
+<ul>
+<li>Drove product, design and engineering, using 5 discovery interviews to ship 12+ features that saved producers 3 hours per session</li>
+<li>Developed the automation plugin in Python as a VST instrument with DAW integration, laying the groundwork for an AI agent to automate music production</li>
+</ul>
+</body>
+</html>
