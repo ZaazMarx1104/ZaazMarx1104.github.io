@@ -1,0 +1,46 @@
+# The name displayed in the GitHub Actions dashboard.
+name: Continuous Integration
+
+# Define when this workflow should execute.
+on:
+  pull_request:
+    branches:
+      - main
+
+# This workflow only needs to read our source code.
+permissions:
+  contents: read
+
+# Define the jobs that make up our CI pipeline.
+jobs:
+  build:
+    name: Build Website
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository into the runner.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Set up Node.js for TypeScript compilation.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Set up Python for static site generation.
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Install the exact dependencies recorded in package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+
+      # Compile TypeScript and generate the static website.
+      - name: Build website
+        run: npm run build
+
+        
