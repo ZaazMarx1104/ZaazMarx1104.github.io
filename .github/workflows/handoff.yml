@@ -1,0 +1,33 @@
+name: Agent Handoff
+
+# This event uses the workflow and script from main, so a pull request
+# cannot weaken its own check. Never check out or run the branch's code here.
+on:
+  pull_request_target:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  handoff:
+    name: Check Agent Handoff
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Fetch the branch as history to read, without checking it out.
+      - name: Fetch pull request commits
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/$PR/head"
+
+      - name: Check who changed what
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/check_handoff.py HEAD "$HEAD_SHA"

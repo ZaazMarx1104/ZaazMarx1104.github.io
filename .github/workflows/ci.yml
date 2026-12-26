@@ -43,32 +43,19 @@ jobs:
       - name: Build website
         run: npm run build
 
-      # Install the Python library for browser automation.
+      # The receiver test uses a build that includes an archival test tape.
+      - name: Build receiver preview
+        run: python build.py --video-test
+
+      # Install the Python library for browser automation. Keep the version
+      # fixed, since releases can change how tests block outside requests.
       - name: Install Playwright
-        run: python -m pip install playwright
+        run: python -m pip install playwright==1.66.1
 
       # Install Chromium and its required system dependencies.
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
 
-      # Serve the compiled website in the background.
-      - name: Start local web server
-        run: |
-          python -m http.server 8000 --bind 127.0.0.1 --directory dist &
-
-      # Wait until the website is ready to accept requests.
-      - name: Check server readiness
-        run: |
-          curl --fail --silent --show-error \
-            --retry 10 \
-            --retry-delay 1 \
-            --retry-connrefused \
-            http://127.0.0.1:8000/ \
-            --output /dev/null
-
-      # Verify navigation and browser history across desk objects.
-      - name: Test website navigation
-        run: python tests/navigation.py http://127.0.0.1:8000/
-      
-
-        
+      # Run every test in tests/, each against its own local server.
+      - name: Test website
+        run: python tests/run.py

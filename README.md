@@ -47,9 +47,29 @@ The clock, lamp and window resize all share that repaint.
 
 ## Tests
 
-With the site running and Python Playwright and Chromium installed, run
-`python tests/navigation.py http://localhost:8000/`. The other files in
-`tests/` run the same way.
+Install the browser once:
+
+```
+python -m pip install playwright==1.66.1
+python -m playwright install chromium
+```
+
+Then build both sites and run everything, or name the tests to run:
+
+```
+npm run build
+python build.py --video-test
+python tests/run.py
+python tests/run.py clock kanji
+```
+
+`songbook_links` is skipped unless the private `songbook.local.json` exists. It
+also needs `python build.py --preview-songbook`.
+
+## Working with agents
+
+`AGENTS.md` describes the architect, test writer, implementer and reviewer roles.
+Plans start from `.agent/PLAN.template.md`.
 
 ## Deploy
 

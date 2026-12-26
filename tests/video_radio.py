@@ -16,7 +16,7 @@ def check(base):
             page = browser.new_page(viewport=dict(width=w, height=h), reduced_motion="reduce")
             page.set_default_timeout(5000)
             requests = []
-            page.route("https://**", lambda route: route.abort())
+            page.route("https://**/*", lambda route: route.abort())
             page.on("request", lambda request: requests.append(request.url))
             page.route("https://www.youtube.com/iframe_api", lambda route: route.fulfill(body=API, content_type="application/javascript"))
             page.goto(base)
