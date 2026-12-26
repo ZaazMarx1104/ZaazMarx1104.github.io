@@ -35,6 +35,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Try the agent handoff rules against sample commit histories.
+      - name: Test handoff check
+        run: python .github/scripts/test_check_handoff.py
+
       # Install the exact dependencies recorded in package-lock.json.
       - name: Install dependencies
         run: npm ci

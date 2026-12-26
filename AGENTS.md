@@ -70,7 +70,8 @@ work normally and leave `.agent/PLAN.md` alone.
 python .github/scripts/check_handoff.py main HEAD
 ```
 
-It checks each commit on the branch: plan first, then `test(red):`, then only
-allowed files. Rebase on `main` instead of merging it in. Pull requests run the
+It checks each commit on the branch in order: a new or updated plan, then
+`test(red):`, then only allowed files. A plan revised in a later `test(red):`
+commit applies to the commits after it, never to earlier ones. Rebase on `main` instead of merging it in. Pull requests run the
 copy of this check on `main`. It can't tell which agent made a commit, so the
 reviewer checks that.

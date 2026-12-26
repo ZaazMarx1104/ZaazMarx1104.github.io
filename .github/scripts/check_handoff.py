@@ -33,6 +33,12 @@ def allowed_files(plan: str) -> list[str]:
     return re.findall(r"^[-*] `([^`]+)`", section.group(1), re.M) if section else []
 
 
+def plan_at(commit: str) -> list[str]:
+    if not git("ls-tree", "--name-only", commit, "--", PLAN).strip():
+        return []
+    return allowed_files(git("show", f"{commit}:{PLAN}"))
+
+
 def check(base: str, head: str) -> list[str]:
     commits = git("rev-list", "--reverse", "--topo-order", f"{base}..{head}").split()
     subjects = {c: git("log", "-1", "--format=%s", c).strip() for c in commits}
@@ -45,30 +51,35 @@ def check(base: str, head: str) -> list[str]:
         return [f"{PLAN} changed, but no commit starts with '{RED}'"]
     if git("rev-list", "--merges", f"{base}..{head}").strip():
         return ["Merge commits can hide edits. Rebase on main instead."]
-    if git("ls-tree", "--name-only", head, "--", PLAN).strip() != PLAN:
-        return [f"{PLAN} is missing"]
-    allowed = allowed_files(git("show", f"{head}:{PLAN}"))
-    if not allowed:
-        return [f"{PLAN} lists no paths under '## Allowed files'"]
 
+    # Walk forward so a later plan can't excuse an earlier commit.
     problems = []
-    started = False
+    planned = started = False
+    allowed: list[str] = []
     for commit in commits:
         label = f"{commit[:7]} {subjects[commit]}"
-        red = commit in reds
-        started = started or red
-        if red:
+        names = files[commit]
+        if commit in reds:
             # The reviewer confirms that each of these came from the test writer.
             print("Test commit:", label)
-        for name in files[commit]:
-            if red:
-                fine = name.startswith((".agent/", "tests/"))
-            elif not started:
-                fine = name.startswith(".agent/")
-            else:
-                fine = not name.startswith(PROTECTED) and any(fnmatchcase(name, p) for p in allowed)
-            if not fine:
-                problems.append(f"{label}: may not change {name}")
+            if not started:
+                if not planned:
+                    problems.append(f"{label}: needs an earlier commit with this change's {PLAN}")
+                if not any(name.startswith("tests/") for name in names):
+                    problems.append(f"{label}: the first test commit must change tests/")
+            started = True
+            # A revised plan applies from here on, not to commits before it.
+            allowed = plan_at(commit)
+            if not allowed:
+                problems.append(f"{label}: {PLAN} lists no paths under '## Allowed files'")
+            wrong = [name for name in names if not name.startswith((".agent/", "tests/"))]
+        elif not started:
+            planned = planned or PLAN in names
+            wrong = [name for name in names if not name.startswith(".agent/")]
+        else:
+            wrong = [name for name in names if name.startswith(PROTECTED)
+                     or not any(fnmatchcase(name, pattern) for pattern in allowed)]
+        problems += [f"{label}: may not change {name}" for name in wrong]
     return problems
 
 
