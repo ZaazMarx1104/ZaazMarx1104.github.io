@@ -111,8 +111,10 @@ def render(site: dict, songs: list[dict], resume: dict, prefix: str, current: st
     room = room.replace("{{name}}", e(site["name"]))
     for key in ("email", "linkedin", "resume"):
         room = room.replace("{{" + key + "}}", e(site["links"][key]))
+    # Keep nested room and Kanji imports in the initial module preload list.
     scripts = "".join(
-        f'<link rel="modulepreload" href="{{{{root}}}}assets/{f.name}">' for f in sorted(JS_BUILD.glob("*.js"))
+        f'<link rel="modulepreload" href="{{{{root}}}}assets/{f.relative_to(JS_BUILD).as_posix()}">'
+        for f in sorted(JS_BUILD.rglob("*.js"))
     )
 
     html = f"""<!DOCTYPE html>

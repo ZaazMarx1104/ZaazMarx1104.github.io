@@ -1,4 +1,4 @@
-/* Room study. Coordinates match the painted desk in room.ts. */
+/* Room study. Coordinates match the painted desk in src/room/interior.ts. */
 .room {
   --size: min(49vw, 75svh);
   --shell: #efc995;

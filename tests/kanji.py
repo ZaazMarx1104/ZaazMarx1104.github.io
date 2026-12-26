@@ -53,6 +53,11 @@ def check(base: str) -> None:
         power.press("Enter")
         page.locator(".kanji").press("Space")
         expect(page.locator(".ask input")).to_be_visible()
+        # The receipt can wake Kanji and hand focus back to the CRT input.
+        power.click()
+        page.locator(".cup").click()
+        page.locator("#receipt [data-ask]").click()
+        expect(page.locator(".ask input")).to_be_focused()
         browser.close()
 
 

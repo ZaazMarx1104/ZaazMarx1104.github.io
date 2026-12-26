@@ -22,6 +22,16 @@ receipt open (`receipt.html`, `receipt.css`), so no other page ever shows first.
 The other desk objects don't open anything yet. `content/projects.json` and
 `content/inspirations.json` are kept for when they do.
 
+## Room code
+
+`src/room.ts` connects the controls and schedules one repaint per frame.
+The clock, lamp and window resize all share that repaint.
+
+- `src/room/clock.ts` handles the dial and calendar. `lighting.ts` maps local time to colors and shadows.
+- `src/room/scene.ts` measures the room and supplies pixel drawing tools. `bay.ts` paints the view before `interior.ts` paints the window and desk. They share a seeded random sequence, so drawing order affects the scenery.
+- `src/room/wildlife.ts` animates sea lions on a separate canvas. `crt.ts` draws the monitor and curves its glass.
+- `src/kanji/character.ts` handles power, idle behavior and reactions. `greeting.ts` times the intro and `dialogue.ts` handles chat.
+
 ## Edit content
 
 - `content/site.json`: `name`, `role`, `description`, `custom_domain`, and the email
@@ -29,7 +39,7 @@ The other desk objects don't open anything yet. `content/projects.json` and
 - `content/resume.json`: the lines on the coffee receipt. Keep it in step with
   `static/resume.pdf`.
 - `content/songbook-links.json`: the radio's songs, each with a `youtubeId`.
-- Kanji's answers are in `room.html` and `src/room.ts`.
+- Kanji's answers are in `room.html` and `src/kanji/dialogue.ts`.
 - The QR code in `receipt.html` points at the live contact page. Redraw it if
   the site moves to a new address.
 - `docs/resume.html` is the source of `static/resume.pdf`. Edit it, then print it

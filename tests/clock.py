@@ -32,6 +32,15 @@ def check(base: str) -> None:
 
             scene = page.locator(".scenery")
             night = scene.evaluate("canvas => canvas.toDataURL()")
+            # Repainting the lamp must preserve the seeded landscape and time.
+            lamp = page.get_by_role("button", name="Desk lamp")
+            lamp.click()
+            expect(lamp).to_have_attribute("aria-pressed", "false")
+            page.wait_for_function("night => document.querySelector('.scenery').toDataURL() !== night", arg=night)
+            lamp.click()
+            expect(lamp).to_have_attribute("aria-pressed", "true")
+            page.wait_for_function("night => document.querySelector('.scenery').toDataURL() === night", arg=night)
+
             page.mouse.move(*point(11.5))
             page.mouse.down()
             for step in range(1, 13):
