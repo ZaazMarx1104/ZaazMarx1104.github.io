@@ -8,13 +8,21 @@ from playwright.sync_api import sync_playwright, expect
 from receiver import API
 
 
+# Short screens scroll the radio itself, so compare the tape with its shelf
+# instead of the viewport.
+ON_SHELF = """tab => {
+  const label = tab.getBoundingClientRect(), shelf = tab.parentElement.getBoundingClientRect();
+  return label.left >= shelf.left - 2 && label.right <= shelf.right + 2;
+}"""
+
+
 def check(base):
     songs = json.loads(Path("content/songbook-links.json").read_text())
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=shutil.which("chromium"))
         for w, h in [(1440, 900), (390, 844), (844, 390), (320, 568), (768, 1024)]:
             page = browser.new_page(viewport={"width": w, "height": h})
-            page.route("https://**", lambda route: route.abort())
+            page.route("https://**/*", lambda route: route.abort())
             page.route("https://www.youtube.com/iframe_api", lambda route: route.fulfill(body=API, content_type="application/javascript"))
             page.set_default_timeout(4500)
             errors = []
@@ -36,11 +44,11 @@ def check(base):
             expect(tabs.first).not_to_be_in_viewport()
             expect(page.locator(".tape-note")).to_contain_text(songs[0]["title"])
             page.locator(".earlier").click()
-            expect(tabs.first).to_be_in_viewport(ratio=0.98)
+            page.wait_for_function(ON_SHELF, arg=tabs.first.element_handle())
             # Keyboard navigation only selects on activation.
             tabs.first.press("End")
             expect(tabs.last).to_be_focused()
-            expect(tabs.last).to_be_in_viewport(ratio=0.98)
+            page.wait_for_function(ON_SHELF, arg=tabs.last.element_handle())
             tabs.last.press("ArrowLeft")
             expect(tabs.nth(-2)).to_be_focused()
             tabs.nth(-2).press("ArrowRight")
@@ -52,10 +60,10 @@ def check(base):
             page.locator(".previous").click()
             page.locator(".previous").click()
             expect(page.locator(".tape-note")).to_contain_text(songs[-1]["title"])
-            expect(tabs.last).to_be_in_viewport(ratio=0.98)
+            page.wait_for_function(ON_SHELF, arg=tabs.last.element_handle())
             expect(page.locator(".later")).to_be_disabled()
             page.locator(".next").click()
-            expect(tabs.first).to_be_in_viewport(ratio=0.98)
+            page.wait_for_function(ON_SHELF, arg=tabs.first.element_handle())
             for tab in page.locator(".tapes button").all():
                 tab.click()
                 expect(tab).to_have_attribute("aria-pressed", "true")

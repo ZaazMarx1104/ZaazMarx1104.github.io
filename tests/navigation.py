@@ -13,14 +13,14 @@ def check(base: str) -> None:
                                  ("about/", "#receipt", ".cup")]:
             # The served page already has the item open, before any script runs.
             page = browser.new_page(java_script_enabled=False)
-            page.route("https://**", lambda route: route.abort())
+            page.route("https://**/*", lambda route: route.abort())
             page.goto(base + path)
             expect(page.locator(item)).to_be_visible()
             expect(page.locator(".sky, .site-header")).to_have_count(0)
             page.close()
 
             page = browser.new_page(reduced_motion="reduce")
-            page.route("https://**", lambda route: route.abort())
+            page.route("https://**/*", lambda route: route.abort())
             page.goto(base + path)
             dialog = page.locator(item)
             expect(dialog).to_be_visible()

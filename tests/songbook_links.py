@@ -20,7 +20,7 @@ def check(base):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             # Intercept outbound requests before contacting any listening service.
-            page.route("https://**", lambda route: route.abort())
+            page.route("https://**/*", lambda route: route.abort())
             page.route("https://www.youtube.com/iframe_api", lambda route: route.fulfill(body=API, content_type="application/javascript"))
             page.goto(base)
             page.locator(".tape").click()

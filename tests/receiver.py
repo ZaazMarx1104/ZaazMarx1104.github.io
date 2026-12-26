@@ -34,7 +34,7 @@ def check(url):
         for w, h in [(1280, 800), (390, 844), (320, 568), (844, 390)]:
             page = browser.new_page(viewport=dict(width=w, height=h), reduced_motion="reduce")
             page.set_default_timeout(5000)
-            page.route("https://**", lambda route: route.abort())
+            page.route("https://**/*", lambda route: route.abort())
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url)
