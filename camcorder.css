@@ -1,87 +1,101 @@
-/* Field notes camcorder styles (shares dialog frame from puzzle.css). */
-.tape-intro {
-  margin: 0;
-  color: #f6e3c6;
-  font: 14px/1.35 var(--body);
-}
-.scenes {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.scene {
-  margin: 0;
-  border: 3px solid #1b1121;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #231426;
-  max-width: 440px;
+/* Field notes. The layout is shared with the puzzle, in puzzle.css. */
+#camcorder { --tall: calc(123svh - 192px); }
+.camera { position: relative; aspect-ratio: 240 / 160; }
+.camera > svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  box-shadow: inset 0 0 12px #0d0713;
+  height: 100%;
+  filter: drop-shadow(0 10px 0 #160e2399);
 }
-.scene svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  shape-rendering: crispEdges;
+.scene { margin: 0; background: #0c0912; overflow: hidden; }
+.scene svg { width: 100%; }
+.scene figcaption { padding: 8px 12px; background: #30202e; }
+.exhibit:not([data-js]) .scenes { display: grid; gap: 12px; }
+.exhibit[data-js] .scene {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--left) * 160 / 240 * 0.182);
+  left: calc(var(--left) * 0.192);
+  width: calc(var(--left) * 0.616);
 }
-.scene figcaption {
-  padding: 6px 10px;
-  background: #2d1b2f;
-  color: #f6e3c6;
-  font: 13px/1.35 var(--body);
+.exhibit[data-js] .scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(#0000 0 2px, #0d081830 2px 3px),
+    linear-gradient(115deg, #fff1 0 30%, #0000 30.2%);
 }
-#camcorder[data-js] .scene figcaption { display: none; }
+.exhibit[data-js] figcaption { display: none; }
+
+.osd {
+  position: absolute;
+  z-index: 2;
+  padding: 0.35em 0.5em;
+  background: #1a1020b8;
+  color: #fff3da;
+  font: clamp(9px, 1.35cqw, 17px)/1 var(--pixel);
+}
+.tape-state { left: 21.5%; top: 21.5%; }
+.scene-count { right: 21.5%; top: 21.5%; }
+.tape-time { left: 21.5%; bottom: 31.5%; }
 
 .transport {
+  position: absolute;
+  left: 19.2%;
+  right: 19.2%;
+  top: 75.4%;
+  height: 10%;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 1.2%;
 }
 .transport button {
-  padding: 5px 10px;
-  background: #5c374c;
-  border: 2px solid #1c1220;
-  border-radius: 6px;
-  box-shadow: 0 2px #170e1c;
-  color: #ffebce;
-  font-size: 11px;
-  white-space: nowrap;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #d6b7dd;
+  border: 2px solid #1c1322;
+  box-shadow: inset 0 3px #f3e2f5, 0 4px #6b5470;
+  color: #2b1a30;
 }
-.transport button:hover:not(:disabled) { background: #74465e; }
+.transport .scene-toggle { flex: 1.6; background: #f0785a; box-shadow: inset 0 3px #ffb08c, 0 4px #97392f; }
+.transport button:active { transform: translateY(3px); }
 .transport button:disabled { opacity: 0.45; cursor: default; }
-.transport .scene-toggle {
-  background: #df7752;
-  color: #241320;
-}
-.transport .scene-toggle:hover:not(:disabled) { background: #f28e68; }
-.scene-count {
-  margin-left: auto;
-  padding: 3px 8px;
-  background: #221426;
-  border: 1px solid #8a5c6d;
-  border-radius: 4px;
-  color: #ffcf8d;
-  font-size: 11px;
+.transport svg { width: clamp(16px, 2.2cqw, 28px); fill: currentColor; }
+.scene-toggle[aria-label="Play"] .pause-icon,
+.scene-toggle[aria-label="Pause"] .play-icon { display: none; }
+
+#camcorder .shelf-row { --visible: 3; gap: 8px; width: 78%; margin-left: 12%; }
+#camcorder .shelf-row button { flex-basis: calc((100% - 16px) / var(--visible)); border-top: 6px solid #f08867; }
+#camcorder .shelf-row button:nth-child(4n + 2) { border-top-color: #83b299; }
+#camcorder .shelf-row button:nth-child(4n + 3) { border-top-color: #b596d1; }
+#camcorder .shelf-row button:nth-child(4n) { border-top-color: #96e2bf; }
+/* What the tape is about stays put while the captions change. */
+.tape-intro {
+  margin: 0 0 0.6em;
+  padding-bottom: 0.6em;
+  border-bottom: 2px dashed #d9b48f;
+  color: #7a4a3e;
+  font-size: 0.86em;
+  line-height: 1.35;
 }
 
-@media (max-aspect-ratio: 6/5) {
-  .scene { max-width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene .bob { animation: scene-bob 1.6s steps(2) infinite paused; }
+  .scene .bob:nth-of-type(2n) { animation-delay: -0.7s; }
+  .scene .glow { animation: scene-glow 1.2s steps(2) infinite paused; }
+  #camcorder[data-playing] .scene :is(.bob, .glow) { animation-play-state: running; }
 }
-@media (orientation: landscape) and (max-height: 540px) {
-  #camcorder[data-js] .entry:not([hidden]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    column-gap: 10px;
-    align-content: start;
-  }
-  #camcorder[data-js] .scenes {
-    grid-area: 1 / 1 / 4 / 2;
-  }
-  .tape-intro { font-size: 12px; }
-  .scene { max-width: 220px; }
-  .transport { gap: 5px; }
-  .transport button { padding: 4px 8px; font-size: 10px; }
+@keyframes scene-bob { 50% { transform: translateY(-1px); } }
+@keyframes scene-glow { 50% { opacity: 0.45; } }
+
+@media (max-aspect-ratio: 6/5) {
+  #camcorder .shelf-row { width: auto; margin-left: 0; }
+}
+@media (orientation: landscape) and (min-aspect-ratio: 121/100) and (max-height: 540px) {
+  #camcorder { --left: min((100svh - 162px) * 1.5, 100cqw - 306px); }
+  #camcorder .shelf-row { width: auto; margin-left: 0; }
+  #camcorder .shelf-row svg { width: 62%; margin: auto; }
 }

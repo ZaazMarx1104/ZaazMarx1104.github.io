@@ -312,11 +312,10 @@
 }
 .camcorder-link, .puzzle-link {
   /* Keep both objects to the left of the painted keyboard. */
-  --w: min(12vw, 18svh);
   --y: 6%;
 }
-.camcorder-link { --x: 10%; }
-.puzzle-link { --x: 24%; }
+.camcorder-link { --w: min(12vw, 18svh); --x: 10%; }
+.puzzle-link { --w: min(9vw, 14svh); --x: 24%; --depth: 3px; }
 .snapshots {
   --w: min(10vw, 16svh);
   --x: 79.5%;
@@ -345,10 +344,9 @@
     bottom: 36%;
   }
   .tape { --w: min(23vw, 12svh); --x: 12.5%; --y: 24.5%; }
-  .camcorder-link { --w: min(24vw, 11.5svh); --x: 33%; --y: 14.8%; }
-  /* Leave at least one touch target and its label between the two rows. */
-  .puzzle-link { --w: min(24vw, 10.5svh); --x: 38%; --y: max(24%, calc(14.8% + 63px)); }
-  .snapshots { --w: min(17vw, 10svh); --x: 61%; --y: 22%; }
+  .camcorder-link { --w: min(21vw, 11.5svh); --x: 33%; --y: 14.5%; }
+  .puzzle-link { --w: min(16vw, 8.5svh); --x: 59%; --y: 14.5%; }
+  .snapshots { --w: min(17vw, 9.3svh); --x: 55%; --y: max(25%, calc(14.5% + 66px)); }
   .objects :is(.camcorder-link, .puzzle-link) span { top: 100%; }
   .cup { --w: min(16vw, 9svh); --x: 88%; --y: 25.5%; }
   .letter-link { --w: min(23vw, 13svh); --x: 85%; --y: 15.5%; }

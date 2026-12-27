@@ -214,19 +214,36 @@ def _answers_html(answers: list[dict]) -> tuple[str, str]:
     return buttons, f'<dl class="answers">{defs}</dl>'
 
 
+def _bubble(item: dict) -> str:
+    return (
+        f'<div class="speech"><div class="entry-head"><h2>{e(item["title"])}</h2>{_source_link(item["source"])}</div>'
+        f'<p class="say" aria-live="polite">{e(item["say"])}</p></div>'
+    )
+
+
 def render_puzzle(projects: list[dict]) -> tuple[str, str]:
     shelf = []
     entries = []
     for i, item in enumerate(projects):
         art = _load_art(item["slug"])
         pressed = "true" if i == 0 else "false"
+        count = 9 if item["finished"] else 7
+        # The jigsaw shapes are drawn once, in puzzle.html.
+        outlines = "".join(
+            f'<use class="{"seam" if n < count else "gap"}" href="#piece-{n}"/>' for n in range(9)
+        )
         shelf.append(
             f'<button type="button" aria-pressed="{pressed}">'
-            f'<svg viewBox="0 0 160 90" aria-hidden="true">{art}</svg>'
+            f'<svg viewBox="0 0 160 90" aria-hidden="true">{art}{outlines}</svg>'
             f'<span>{e(item["title"])}</span></button>'
         )
-        count = 9 if item["finished"] else 7
-        pieces = "".join('<div class="piece"></div>' for _ in range(count))
+        picture = f'pic-{e(item["slug"])}'
+        slots = "".join(f'<use class="hole" href="#piece-{n}"/>' for n in range(9))
+        pieces = "".join(
+            f'<use class="piece fit-{n}" href="#{picture}" clip-path="url(#cut-{n})"/>'
+            f'<use class="seam fit-{n}" href="#piece-{n}"/>'
+            for n in range(count)
+        )
         result = item["result"] if item["finished"] else "Shipping soon"
         _, dl = _answers_html(item["answers"])
         answers_attr = e(json.dumps(item["answers"], ensure_ascii=False))
@@ -234,12 +251,11 @@ def render_puzzle(projects: list[dict]) -> tuple[str, str]:
         entries.append(
             f'<article class="entry" data-slug="{e(item["slug"])}" data-finished="{finished}" '
             f'data-say="{e(item["say"])}" data-answers="{answers_attr}">'
-            f'<div class="entry-head"><h2>{e(item["title"])}</h2>{_source_link(item["source"])}</div>'
+            f'{_bubble(item)}'
             f'<div class="board" data-state="solved" data-pieces="{count}">'
-            f'<svg viewBox="0 0 160 90" aria-hidden="true">{art}</svg>'
-            f'<div class="pieces" aria-hidden="true">{pieces}</div></div>'
-            f'<div class="board-bar"><p class="result">{e(result)}</p></div>'
-            f'<p class="say" aria-live="polite">{e(item["say"])}</p>'
+            f'<svg viewBox="0 0 160 90" aria-hidden="true"><defs><g id="{picture}">{art}</g></defs>'
+            f'{slots}{pieces}</svg></div>'
+            f'<p class="result">{e(result)}</p>'
             f'{dl}'
             f'</article>'
         )
@@ -268,9 +284,8 @@ def render_camcorder(projects: list[dict]) -> tuple[str, str]:
         entries.append(
             f'<article class="entry" data-slug="{e(item["slug"])}" '
             f'data-say="{e(item["say"])}" data-answers="{answers_attr}">'
-            f'<div class="entry-head"><h2>{e(item["title"])}</h2>{_source_link(item["source"])}</div>'
+            f'{_bubble(item)}'
             f'<div class="scenes">{scenes}</div>'
-            f'<p class="say" aria-live="polite">{e(item["say"])}</p>'
             f'{dl}'
             f'</article>'
         )
@@ -313,11 +328,12 @@ def render(site: dict, songs: list[dict], resume: dict, projects: list[dict], pr
     room = (ROOT / "room.html").read_text(encoding="utf-8")
     room = room.replace("{{home}}", f'data-root="{{{{root}}}}" data-title="{e(home)}"')
     room = room.replace("{{songbook}}", radio).replace("{{letter}}", item("letter.html", "contact"))
-    room = room.replace("{{puzzle}}", puzzle).replace("{{camcorder}}", camcorder)
     # The receipt borrows Kanji and the cup as they are drawn on the desk.
     kanji = re.search(r'<svg[^>]*class="buddy"[^>]*>(.*?)</svg>', room, re.S).group(1)
-    # He is awake and busy, so leave out the sparkles and the snoring.
-    kanji = re.sub(r'<path class="zzz".*?/>', "", kanji.replace(re.search(r"<path.*?/>", kanji).group(), "", 1))
+    # He is awake, so leave out the snoring. On the receipt he is busy too, so no sparkles.
+    kanji = re.sub(r'<path class="zzz".*?/>', "", kanji)
+    guide = f'<svg class="guide" viewBox="0 -12 64 49" shape-rendering="crispEdges" aria-hidden="true">{kanji}</svg>'
+    kanji = kanji.replace(re.search(r"<path.*?/>", kanji).group(), "", 1)
     cup = re.search(r'<a class="cup"[^>]*>\s*<svg[^>]*>(.*?)</svg>', room, re.S).group(1)
     # Its saucer stays on the desk, and the receipt draws a longer straw.
     cup = re.sub(r'<ellipse.*?/>|<path fill="#(287875|96e2bf)".*?/>', "", cup)
@@ -325,6 +341,8 @@ def render(site: dict, songs: list[dict], resume: dict, projects: list[dict], pr
     paper = item("receipt.html", "about").replace("{{kanji}}", kanji).replace("{{cup}}", cup)
     paper = paper.replace("{{order}}", order).replace("{{sections}}", sections)
     room = room.replace("{{receipt}}", paper)
+    room = room.replace("{{puzzle}}", puzzle).replace("{{camcorder}}", camcorder)
+    room = room.replace("{{kanji}}", guide)
     room = room.replace("{{name}}", e(site["name"]))
     for key in ("email", "linkedin", "resume"):
         room = room.replace("{{" + key + "}}", e(site["links"][key]))

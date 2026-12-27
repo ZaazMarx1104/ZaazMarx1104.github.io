@@ -8,8 +8,10 @@ export type ShelfOptions = {
 export function attachShelf(row: HTMLElement, buttons: HTMLButtonElement[], options: ShelfOptions = {}) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const { earlier, later, getSelected } = options;
+  // Someone looking further along the shelf keeps their place when it resizes.
+  let browsing = false;
 
-  function reveal(index: number) {
+  function bringIntoView(index: number) {
     const button = buttons[index];
     if (!button || !buttons.length) return;
     if (row.scrollWidth > row.clientWidth + 1) {
@@ -26,18 +28,27 @@ export function attachShelf(row: HTMLElement, buttons: HTMLButtonElement[], opti
     }
   }
 
+  function reveal(index: number) {
+    browsing = false;
+    bringIntoView(index);
+  }
+
   function updateEdges() {
     if (earlier) earlier.disabled = row.scrollLeft <= 1;
     if (later) later.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
   }
 
   function browse(direction: number) {
+    browsing = true;
     row.scrollBy({ left: direction * row.clientWidth, behavior: reduced.matches ? "instant" : "smooth" });
   }
 
   if (earlier) earlier.onclick = () => browse(-1);
   if (later) later.onclick = () => browse(1);
   row.onscroll = updateEdges;
+  for (const type of ["wheel", "touchmove", "pointerdown"]) {
+    row.addEventListener(type, () => { browsing = true; }, { passive: true });
+  }
 
   // Arrow/Home/End move focus without choosing; Enter or Space activate the button.
   row.onkeydown = event => {
@@ -54,11 +65,12 @@ export function attachShelf(row: HTMLElement, buttons: HTMLButtonElement[], opti
     event.preventDefault();
     if (!buttons[next]) return;
     buttons[next].focus({ preventScroll: true });
-    reveal(next);
+    browsing = true;
+    bringIntoView(next);
   };
 
   const resize = new ResizeObserver(() => {
-    if (getSelected) reveal(getSelected());
+    if (getSelected && !browsing) bringIntoView(getSelected());
     updateEdges();
   });
   resize.observe(row);

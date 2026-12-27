@@ -45,6 +45,16 @@ def check(base):
             expect(page.locator(".tape-note")).to_contain_text(songs[0]["title"])
             page.locator(".earlier").click()
             page.wait_for_function(ON_SHELF, arg=tabs.first.element_handle())
+            # A resize partway through browsing must not jump back to the loaded tape.
+            row.evaluate("""row => {
+              document.querySelector(".later").click();
+              setTimeout(() => { row.style.maxWidth = row.clientWidth - 1 + "px"; }, 60);
+            }""")
+            page.wait_for_timeout(900)
+            expect(tabs.first).not_to_be_in_viewport()
+            row.evaluate("row => { row.style.maxWidth = ''; }")
+            page.locator(".earlier").click()
+            page.wait_for_function(ON_SHELF, arg=tabs.first.element_handle())
             # Keyboard navigation only selects on activation.
             tabs.first.press("End")
             expect(tabs.last).to_be_focused()

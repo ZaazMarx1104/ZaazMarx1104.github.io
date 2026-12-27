@@ -109,15 +109,61 @@ def orientation(dialog):
     shelf = dialog.locator(".shelf-row").bounding_box()
     entry = dialog.locator(".entry:visible").bounding_box()
     assert shelf and entry, "shelf or entry has no box"
-    if shelf["y"] + shelf["height"] <= entry["y"] + 2:
-        return "stacked"
-    if entry["y"] + entry["height"] <= shelf["y"] + 2:
-        return "stacked"
+    # Side by side counts as columns even when one starts below the other.
     if shelf["x"] + shelf["width"] <= entry["x"] + 2:
         return "columns"
     if entry["x"] + entry["width"] <= shelf["x"] + 2:
         return "columns"
+    if shelf["y"] + shelf["height"] <= entry["y"] + 2:
+        return "stacked"
+    if entry["y"] + entry["height"] <= shelf["y"] + 2:
+        return "stacked"
     return "overlap"
+
+
+def check_design(browser, base, cfg, width, height):
+    """Every picture sits inside its puzzle tray or camera, with Kanji beside it."""
+    page = browser.new_page(
+        viewport={"width": width, "height": height}, reduced_motion="reduce"
+    )
+    block_outside(page)
+    page.goto(base + cfg["path"])
+    dialog = page.locator(cfg["dialog"])
+    frame, picture = (".tray", ".board") if cfg is WORK else (".camera", ".scene")
+    expect(dialog.locator(".guide")).to_be_visible()
+    buttons = dialog.locator(".shelf-row button")
+    for i in range(buttons.count()):
+        buttons.nth(i).click()
+        outer = dialog.locator(frame).bounding_box()
+        inner = dialog.locator(f"{picture}:visible").bounding_box()
+        where = f"{cfg['path']} item {i} at {width}x{height}: {inner} vs {outer}"
+        assert inner["x"] >= outer["x"] and inner["y"] >= outer["y"], where
+        assert inner["x"] + inner["width"] <= outer["x"] + outer["width"], where
+        assert inner["y"] + inner["height"] <= outer["y"] + outer["height"], where
+        assert inner["width"] >= outer["width"] * 0.6, where
+        clipped = dialog.locator(".shelf-row span, .result:visible").evaluate_all(
+            "els => els.filter(e => e.scrollWidth > e.clientWidth + 1"
+            " || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent)"
+        )
+        assert not clipped, f"{cfg['path']} at {width}x{height} cuts off {clipped}"
+        entry = dialog.locator(".entry:visible").bounding_box()
+        assert entry["width"] >= 190, f"Kanji's words are squeezed: {where}, {entry}"
+    page.close()
+
+
+def check_no_script_width(browser, base, cfg):
+    """Without scripts, entries use the dialog's width at every shape."""
+    for width, height in SIZES:
+        page = browser.new_page(
+            viewport={"width": width, "height": height}, java_script_enabled=False
+        )
+        block_outside(page)
+        page.goto(base + cfg["path"])
+        entry = page.locator(cfg["dialog"] + " .entry").first.bounding_box()
+        assert entry["width"] >= min(width * 0.8, 560), (
+            f"{cfg['path']} without scripts is {entry['width']}px wide at {width}x{height}"
+        )
+        page.close()
 
 
 def check_breakpoints(browser, base, cfg):
@@ -151,9 +197,15 @@ def check(base):
             check_desk(browser, base, width, height)
             check_dialog(browser, base, WORK, width, height)
             check_dialog(browser, base, FIELD_NOTES, width, height)
+            check_design(browser, base, WORK, width, height)
+            check_design(browser, base, FIELD_NOTES, width, height)
             print(f"{width}x{height} passed", flush=True)
         for cfg in (WORK, FIELD_NOTES):
+            # Short windows that are nearly square leave the least room beside the object.
+            for width, height in [(720, 540), (660, 540)]:
+                check_design(browser, base, cfg, width, height)
             check_breakpoints(browser, base, cfg)
+            check_no_script_width(browser, base, cfg)
         print("breakpoints passed", flush=True)
         browser.close()
 
