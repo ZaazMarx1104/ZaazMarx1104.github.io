@@ -36,15 +36,13 @@ def check_navigation(browser, base, cfg):
     link = page.locator(cfg["link"])
     expect(link).to_be_visible()
     expect(link).to_have_accessible_name(cfg["name"])
-    link.click()
-    expect(page).to_have_url(base + cfg["path"])
-    expect(page).to_have_title(cfg["title"])
     dialog = page.locator(cfg["dialog"])
-    expect(dialog).to_have_attribute("data-view", cfg["view"])
-    expect(dialog).to_be_visible()
 
     for way in ("desk-return", "Escape", "Back", "outside"):
         link.click()
+        expect(page).to_have_url(base + cfg["path"])
+        expect(page).to_have_title(cfg["title"])
+        expect(dialog).to_have_attribute("data-view", cfg["view"])
         expect(dialog).to_be_visible()
         if way == "desk-return":
             dialog.locator("a.desk-return:visible").click()
@@ -57,8 +55,6 @@ def check_navigation(browser, base, cfg):
         expect(dialog).to_be_hidden()
         expect(page).to_have_url(base)
         expect(link).to_be_focused()
-        if way == "outside":
-            break
     page.close()
 
     page = browser.new_page(reduced_motion="reduce")

@@ -2,7 +2,7 @@
 
 import shutil
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -35,9 +35,28 @@ def allowed(host, path):
     return False
 
 
+def effective_port(parts):
+    if parts.port is not None:
+        return parts.port
+    if parts.scheme == "http":
+        return 80
+    if parts.scheme == "https":
+        return 443
+    return None
+
+
+def same_origin(parts, base):
+    return (
+        parts.scheme == base.scheme
+        and parts.hostname == base.hostname
+        and effective_port(parts) == effective_port(base)
+    )
+
+
 def check(base):
     base = base.rstrip("/") + "/"
-    local_host = urlsplit(base).hostname
+    base_parts = urlsplit(base)
+    local_host = base_parts.hostname
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
         for path, dialog_selector in PAGES:
@@ -53,14 +72,25 @@ def check(base):
                     "d => [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))"
                 )
                 for href in hrefs:
-                    if href.startswith("http://") or href.startswith("https://"):
-                        assert href.startswith("https://github.com/ZaazMarx1104/"), (
-                            f"{path} links outside the owner's GitHub: {href}"
-                        )
-                    else:
-                        assert not href.lower().startswith("javascript:"), (
-                            f"{path} has a javascript link: {href}"
-                        )
+                    absolute = urljoin(page.url, href)
+                    parts = urlsplit(absolute)
+                    assert parts.scheme != "javascript", (
+                        f"{path} has a javascript link: {href}"
+                    )
+                    assert parts.scheme in ("http", "https"), (
+                        f"{path} links to an unsupported scheme: {href}"
+                    )
+                    if same_origin(parts, base_parts):
+                        continue
+                    allowed_owner = (
+                        parts.scheme == "https"
+                        and parts.hostname == "github.com"
+                        and effective_port(parts) == 443
+                        and parts.path.startswith("/ZaazMarx1104/")
+                    )
+                    assert allowed_owner, (
+                        f"{path} links outside the owner's GitHub: {href}"
+                    )
             page.wait_for_timeout(500)
             outside = []
             for url in requests:
