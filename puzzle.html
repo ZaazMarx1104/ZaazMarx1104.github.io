@@ -1,0 +1,25 @@
+<dialog id="puzzle" class="exhibit" {{attrs}} aria-label="Things I’ve made">
+  <div class="exhibit-case">
+    <header class="exhibit-head">
+      <a class="desk-return" href="{{root}}" autofocus>← Desk</a>
+      <strong>Things I’ve made</strong>
+      <span>AS • WORK</span>
+    </header>
+    <div class="exhibit-body">
+      <div class="exhibit-shelf">
+        <div class="shelf-row" role="group" aria-label="All projects">{{shelf}}</div>
+      </div>
+      <div class="exhibit-stage">
+        <div class="exhibit-entries">{{entries}}</div>
+        <div class="exhibit-controls">
+          <button type="button" class="solve-again">Solve again</button>
+          <div class="questions"></div>
+        </div>
+        <form class="ask-item" autocomplete="off">
+          <input type="text" maxlength="240" placeholder="Ask Kanji…" aria-label="Ask Kanji" enterkeyhint="send">
+          <button type="submit">Send question</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</dialog>

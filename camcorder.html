@@ -1,0 +1,28 @@
+<dialog id="camcorder" class="exhibit" {{attrs}} aria-label="Field notes">
+  <div class="exhibit-case">
+    <header class="exhibit-head">
+      <a class="desk-return" href="{{root}}" autofocus>← Desk</a>
+      <strong>Field notes</strong>
+      <span>AS • REC</span>
+    </header>
+    <div class="exhibit-body">
+      <div class="exhibit-shelf">
+        <div class="shelf-row" role="group" aria-label="All tapes">{{shelf}}</div>
+      </div>
+      <div class="exhibit-stage">
+        <div class="exhibit-entries">{{entries}}</div>
+        <div class="transport">
+          <button type="button" class="scene-prev">Previous scene</button>
+          <button type="button" class="scene-toggle">Play</button>
+          <button type="button" class="scene-next">Next scene</button>
+          <span class="scene-count" aria-live="polite">1/3</span>
+        </div>
+        <div class="questions"></div>
+        <form class="ask-item" autocomplete="off">
+          <input type="text" maxlength="240" placeholder="Ask Kanji…" aria-label="Ask Kanji" enterkeyhint="send">
+          <button type="submit">Send question</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</dialog>

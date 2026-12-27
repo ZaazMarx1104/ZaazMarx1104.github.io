@@ -19,8 +19,11 @@ open (`songbook.html`, `songbook.css`, `src/player.ts`), and `/contact/` with
 the envelope open (`letter.html`, `letter.css`), and `/about/` with the coffee
 receipt open (`receipt.html`, `receipt.css`), so no other page ever shows first. `src/desk.ts` matches the address to the open item. Any other address lands on the desk.
 
-The other desk objects don't open anything yet. `content/projects.json` and
-`content/inspirations.json` are kept for when they do.
+The puzzle opens projects at `/work/` and the camcorder opens research at
+`/field-notes/`. Both use `content/projects.json` and `content/art/`. Each tape
+keeps its introduction under the title while Kanji's speech bubble shows the
+current scene caption or answer. With JavaScript off, the introduction appears
+in the bubble and each picture has its own caption.
 
 ## Room code
 

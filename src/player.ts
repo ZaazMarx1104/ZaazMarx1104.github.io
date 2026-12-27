@@ -1,4 +1,5 @@
 import { mountVideo } from "./receiver.js";
+import { attachShelf } from "./shelf.js";
 import { watchLink } from "./youtube.js";
 
 export type Song = { youtubeId: string; id: string; title: string; artist: string; collection: string };
@@ -21,6 +22,7 @@ export function mountPlayer(room: HTMLElement, onSelect: (song: Song) => void) {
     return () => {};
   }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  void reduced;
   let index = 0;
   const clock = (seconds: number) => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 
@@ -68,29 +70,6 @@ export function mountPlayer(room: HTMLElement, onSelect: (song: Song) => void) {
   const earlier = find<HTMLButtonElement>(".earlier");
   const later = find<HTMLButtonElement>(".later");
 
-  // Move only the shelf, even when the dialog itself can scroll vertically.
-  function reveal(i: number) {
-    const tab = tabs[i];
-    const left = tab.offsetLeft - tabs[0].offsetLeft;
-    const right = left + tab.offsetWidth;
-    if (left < row.scrollLeft - 1) row.scrollLeft = left;
-    else if (right > row.scrollLeft + row.clientWidth + 1) row.scrollLeft = right - row.clientWidth;
-  }
-
-  // Native swipes, keyboard focus and the two arrows all share the same bounds.
-  function updateEdges() {
-    earlier.disabled = row.scrollLeft <= 1;
-    later.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
-  }
-
-  // Browse a page of labels at a time without selecting a different tape.
-  function browse(direction: number) {
-    row.scrollBy({ left: direction * row.clientWidth, behavior: reduced.matches ? "instant" : "smooth" });
-  }
-  earlier.onclick = () => browse(-1);
-  later.onclick = () => browse(1);
-  row.onscroll = updateEdges;
-
   // Build the selector once so keyboard focus survives track changes.
   const tabs = catalog.map((song, i) => {
     const button = document.createElement("button");
@@ -99,25 +78,8 @@ export function mountPlayer(room: HTMLElement, onSelect: (song: Song) => void) {
     row.append(button);
     return button;
   });
-  // Keyboard browsing leaves playback alone until Enter or Space.
-  row.onkeydown = event => {
-    const i = tabs.indexOf(event.target as HTMLButtonElement);
-    const destinations: Record<string, number> = {
-      ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1,
-    };
-    const next = destinations[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    if (!tabs[next]) return;
-    tabs[next].focus({ preventScroll: true });
-    reveal(next);
-  };
-  // Recalculate after opening the hidden dialog and after device rotation.
-  const resize = new ResizeObserver(() => {
-    reveal(index);
-    updateEdges();
-  });
-  resize.observe(row);
+  const shelf = attachShelf(row, tabs, { earlier, later, getSelected: () => index });
+  const reveal = shelf.reveal;
   play.onclick = () => video?.toggle();
   find(".previous").onclick = () => select(index - 1);
   find(".next").onclick = () => select(index + 1);
@@ -141,6 +103,6 @@ export function mountPlayer(room: HTMLElement, onSelect: (song: Song) => void) {
     radio.removeEventListener("putdown", stopVideo);
     radio.removeEventListener("pickup", openVideo);
     stopVideo();
-    resize.disconnect();
+    shelf.disconnect();
   };
 }
