@@ -207,12 +207,12 @@
       "slug": "chip-yield",
       "shelf": "made",
       "title": "Chip yield",
-      "say": "Making chips is fussy work. Aetazaz used temperature, pressure and three other readings to predict how many come out good. A random forest beat plain linear regression.",
+      "say": "Making chips is fussy work. Aetazaz used temperature, pressure and three other readings to predict how many work. A random forest beat linear regression.",
       "result": "Error down from 1.76 to 1.51",
       "finished": true,
       "answers": [
         {
-          "q": "What is chip yield?",
+          "q": "What’s chip yield?",
           "a": "It’s the share of chips that come out working. More good chips means less waste!",
           "words": [
             "yield",
@@ -221,7 +221,7 @@
           ]
         },
         {
-          "q": "What is a random forest?",
+          "q": "What’s a random forest?",
           "a": "Lots of small decision trees that each make a guess. The forest takes the average.",
           "words": [
             "random",
@@ -333,7 +333,7 @@
       "slug": "customer-churn",
       "shelf": "made",
       "title": "Customer churn",
-      "say": "Why do customers leave? Aetazaz studied 7,043 phone company customers. The ones who left were paying more. His best model spotted about half of them, so there’s room to grow.",
+      "say": "Why do customers leave? Aetazaz studied 7,043 phone company customers, and the ones who left were paying more. His best model spotted about half of them.",
       "result": "Leavers paid $74 a month, stayers $61",
       "finished": true,
       "answers": [
@@ -475,18 +475,20 @@
       "title": "What’s behind crime?",
       "say": "Why does crime happen where it does? This tape joins crime records with neighborhood data to look for clues.",
       "scenes": [
-        "Some police use past data to guess where crime will happen next. But why do some neighborhoods have more of it, and is guessing fair?",
-        "Aetazaz combined a year of Chicago crime records with data on jobs, income, age and housing in all 77 community areas. He also trained a model to predict where crimes happen.",
-        "Crime was most closely linked to unemployment, then to poverty. The prediction model struggled: it leaned too much on the time of day and memorized its data."
+        "Some police use past data to guess where crime will happen. But why do some areas have more of it, and is guessing fair?",
+        "Aetazaz joined a year of Chicago crime records with jobs, income, age and housing data for 77 areas. He also trained a model to predict crime.",
+        "Crime rose most closely with unemployment, then low income. The prediction model struggled: it leaned on the time of day and memorized its data."
       ],
       "answers": [
         {
-          "q": "What data did he combine?",
-          "a": "About 258,000 crime records from 2019, a detailed snapshot of each Chicago community area, and census survey data.",
+          "q": "What data did he use?",
+          "a": "About 258,000 crime records from 2019, a snapshot of each Chicago community area, and census survey data.",
           "words": [
             "data",
             "combine",
             "combined",
+            "join",
+            "joined",
             "sources",
             "source",
             "records",
@@ -494,8 +496,8 @@
           ]
         },
         {
-          "q": "Which factors mattered most?",
-          "a": "Unemployment lined up with about 59% of the differences between areas, and low income with about 54%. Age, home prices and education had weaker links.",
+          "q": "What mattered most?",
+          "a": "Unemployment lined up with about 59% of the differences between areas, and low income with 54%. Age, home prices and education had weaker links.",
           "words": [
             "factors",
             "factor",
@@ -511,7 +513,7 @@
         },
         {
           "q": "Do they cause crime?",
-          "a": "This can’t prove that. It shows they rise together. Unemployment and poverty also overlap a lot, so it’s hard to tell them apart.",
+          "a": "This can’t prove that. It only shows they rise together. Unemployment and low income also overlap a lot.",
           "words": [
             "cause",
             "causes",
@@ -520,8 +522,8 @@
           ]
         },
         {
-          "q": "Is predicting crime fair?",
-          "a": "It can go wrong. If police watched one area more in the past, a model can send them back there. Aetazaz suggests regular checks and asking the community.",
+          "q": "Is predicting fair?",
+          "a": "Not always. If police watched one area more, a model can send them back there. Aetazaz suggests regular checks and asking the community.",
           "words": [
             "fair",
             "unfair",
@@ -531,17 +533,6 @@
             "predict",
             "community",
             "police"
-          ]
-        },
-        {
-          "q": "What about privacy?",
-          "a": "The model memorized its records so closely that single cases could stand out. That’s a warning sign.",
-          "words": [
-            "privacy",
-            "private",
-            "memorized",
-            "memorize",
-            "model"
           ]
         }
       ],
