@@ -179,7 +179,7 @@
         },
         {
           "q": "How did he improve it?",
-          "a": "He trained the LSTM for longer, and stopped once it quit getting better. That took it from explaining 89% of the variation to 97%.",
+          "a": "He trained the LSTM for longer and kept its best version. That took it from explaining 89% of the variation to 97%.",
           "words": [
             "improve",
             "improved",
