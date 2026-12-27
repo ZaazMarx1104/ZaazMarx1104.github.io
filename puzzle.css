@@ -259,7 +259,7 @@
 }
 
 @media (orientation: landscape) and (min-aspect-ratio: 121/100) and (max-height: 540px) {
-  .exhibit { --left: calc((100svh - 206px) * 1.65); --bar: 38px; --again: 64px; padding: 8px 12px; }
+  .exhibit { --left: min((100svh - 206px) * 1.65, 100cqw - 306px); --bar: 38px; --again: 64px; padding: 8px 12px; }
   .exhibit { width: min(96vw, 190svh); }
   .exhibit .desk-return { padding: 0.3em 0.8em; font-size: 12px; }
   .exhibit-body { gap: 16px; align-items: start; margin-top: 6px; }

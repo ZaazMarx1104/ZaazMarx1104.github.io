@@ -146,6 +146,8 @@ def check_design(browser, base, cfg, width, height):
             " || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent)"
         )
         assert not clipped, f"{cfg['path']} at {width}x{height} cuts off {clipped}"
+        entry = dialog.locator(".entry:visible").bounding_box()
+        assert entry["width"] >= 190, f"Kanji's words are squeezed: {where}, {entry}"
     page.close()
 
 
@@ -199,6 +201,9 @@ def check(base):
             check_design(browser, base, FIELD_NOTES, width, height)
             print(f"{width}x{height} passed", flush=True)
         for cfg in (WORK, FIELD_NOTES):
+            # Short windows that are nearly square leave the least room beside the object.
+            for width, height in [(720, 540), (660, 540)]:
+                check_design(browser, base, cfg, width, height)
             check_breakpoints(browser, base, cfg)
             check_no_script_width(browser, base, cfg)
         print("breakpoints passed", flush=True)

@@ -83,19 +83,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scene .bob { animation: bob 1.6s steps(2) infinite paused; }
+  .scene .bob { animation: scene-bob 1.6s steps(2) infinite paused; }
   .scene .bob:nth-of-type(2n) { animation-delay: -0.7s; }
-  .scene .glow { animation: glow 1.2s steps(2) infinite paused; }
+  .scene .glow { animation: scene-glow 1.2s steps(2) infinite paused; }
   #camcorder[data-playing] .scene :is(.bob, .glow) { animation-play-state: running; }
 }
-@keyframes bob { 50% { transform: translateY(-1px); } }
-@keyframes glow { 50% { opacity: 0.45; } }
+@keyframes scene-bob { 50% { transform: translateY(-1px); } }
+@keyframes scene-glow { 50% { opacity: 0.45; } }
 
 @media (max-aspect-ratio: 6/5) {
   #camcorder .shelf-row { width: auto; margin-left: 0; }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 121/100) and (max-height: 540px) {
-  #camcorder { --left: calc((100svh - 162px) * 1.5); }
+  #camcorder { --left: min((100svh - 162px) * 1.5, 100cqw - 306px); }
   #camcorder .shelf-row { width: auto; margin-left: 0; }
   #camcorder .shelf-row svg { width: 62%; margin: auto; }
 }
