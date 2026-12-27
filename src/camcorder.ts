@@ -13,6 +13,15 @@ export function mountCamcorder(room: HTMLElement) {
   const toggleBtn = dialog.querySelector<HTMLButtonElement>(".scene-toggle");
   const countEl = dialog.querySelector<HTMLElement>(".scene-count");
 
+  // Without scripts .say contains the introduction. Keep it by the title
+  // when playback takes over the live region for captions and answers.
+  for (const entry of dialog.querySelectorAll<HTMLElement>(".entry")) {
+    const intro = document.createElement("p");
+    intro.className = "tape-intro";
+    intro.textContent = entry.dataset.say ?? "";
+    entry.querySelector(".entry-head")!.after(intro);
+  }
+
   let sceneIndex = 0;
   let playing = false;
   let asked = false;
