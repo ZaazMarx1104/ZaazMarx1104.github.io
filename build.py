@@ -10,6 +10,7 @@ import json
 import re
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 from html import escape
 from pathlib import Path
 
@@ -28,11 +29,134 @@ FONTS = (
     "&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400"
     "&family=Silkscreen&display=swap"
 )
-STYLES = [STATIC / "styles.css", ROOT / "room.css", ROOT / "songbook.css", ROOT / "letter.css", ROOT / "receipt.css"]
+STYLES = [
+    STATIC / "styles.css",
+    ROOT / "room.css",
+    ROOT / "songbook.css",
+    ROOT / "letter.css",
+    ROOT / "receipt.css",
+    ROOT / "puzzle.css",
+    ROOT / "camcorder.css",
+]
+
+SVG_NS = "http://www.w3.org/2000/svg"
+ALLOWED_SVG_TAGS = {"svg", "g", "path"}
+ALLOWED_SVG_ATTRS = {"viewBox", "d", "fill", "class", "transform"}
+ALLOWED_SVG_CLASSES = {"bob", "glow"}
+HEX_COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+SLUG_RE = re.compile(r"^[a-z0-9-]+$")
+GITHUB_PREFIX = "https://github.com/ZaazMarx1104/"
 
 
 def e(value: str) -> str:
     return escape(value, quote=True)
+
+
+def _local_tag(tag: str) -> str:
+    if tag.startswith("{"):
+        ns, _, local = tag[1:].partition("}")
+        if ns != SVG_NS:
+            raise ValueError(f"Disallowed XML namespace: {ns!r}")
+        return local
+    return tag
+
+
+def _serialize_art_node(node: ET.Element) -> str:
+    tag = _local_tag(node.tag)
+    if tag not in ALLOWED_SVG_TAGS:
+        raise ValueError(f"Disallowed SVG element: {tag!r}")
+    attrs = []
+    for key, value in node.attrib.items():
+        if key.startswith("{") or key not in ALLOWED_SVG_ATTRS:
+            raise ValueError(f"Disallowed SVG attribute: {key!r}")
+        if key == "viewBox" and value != "0 0 160 90":
+            raise ValueError(f"Invalid viewBox: {value!r}")
+        if key == "fill" and not HEX_COLOR.match(value):
+            raise ValueError(f"Invalid fill color: {value!r}")
+        if key == "class" and value not in ALLOWED_SVG_CLASSES:
+            raise ValueError(f"Disallowed class: {value!r}")
+        attrs.append(f' {key}="{e(value)}"')
+    children = "".join(_serialize_art_node(child) for child in node)
+    if children:
+        return f"<{tag}{''.join(attrs)}>{children}</{tag}>"
+    return f"<{tag}{''.join(attrs)}/>"
+
+
+def check_art(text: str) -> str:
+    """Validate an SVG illustration and return its safe inner markup."""
+    if not isinstance(text, str):
+        raise ValueError("SVG art must be text")
+    lowered = text.lower()
+    if "<!doctype" in lowered or "<!entity" in lowered:
+        raise ValueError("Doctype and entity declarations are not allowed")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as error:
+        raise ValueError(f"Invalid XML: {error}") from error
+    if _local_tag(root.tag) != "svg":
+        raise ValueError("Root element must be <svg>")
+    if root.attrib.get("viewBox") != "0 0 160 90":
+        raise ValueError("SVG viewBox must be '0 0 160 90'")
+    # Validate root attributes too.
+    for key, value in root.attrib.items():
+        if key.startswith("{") or key not in ALLOWED_SVG_ATTRS:
+            raise ValueError(f"Disallowed SVG attribute: {key!r}")
+        if key == "viewBox" and value != "0 0 160 90":
+            raise ValueError(f"Invalid viewBox: {value!r}")
+        if key == "fill" and not HEX_COLOR.match(value):
+            raise ValueError(f"Invalid fill color: {value!r}")
+        if key == "class" and value not in ALLOWED_SVG_CLASSES:
+            raise ValueError(f"Disallowed class: {value!r}")
+    return "".join(_serialize_art_node(child) for child in root)
+
+
+def check_projects(data: dict) -> list[dict]:
+    """Validate content/projects.json and return visible projects in order."""
+    if not isinstance(data, dict) or not isinstance(data.get("projects"), list):
+        raise ValueError("projects.json must contain a 'projects' list")
+    seen: set[str] = set()
+    visible: list[dict] = []
+    for item in data["projects"]:
+        if not isinstance(item, dict):
+            raise ValueError("Each project must be an object")
+        slug = item.get("slug")
+        if not isinstance(slug, str) or not SLUG_RE.match(slug):
+            raise ValueError(f"Invalid project slug: {slug!r}")
+        if slug in seen:
+            raise ValueError(f"Duplicate project slug: {slug!r}")
+        seen.add(slug)
+        shelf = item.get("shelf")
+        if shelf not in ("made", "field-notes", "hidden"):
+            raise ValueError(f"Unknown shelf for {slug!r}: {shelf!r}")
+        for field in ("title", "say"):
+            if not isinstance(item.get(field), str):
+                raise ValueError(f"Project {slug!r} missing string field {field!r}")
+        source = item.get("source")
+        if not isinstance(source, str) or (source and not source.startswith(GITHUB_PREFIX)):
+            raise ValueError(f"Invalid source URL for {slug!r}: {source!r}")
+        answers = item.get("answers")
+        if not isinstance(answers, list):
+            raise ValueError(f"Project {slug!r} must have an 'answers' list")
+        for answer in answers:
+            if not isinstance(answer, dict):
+                raise ValueError(f"Answer in {slug!r} must be an object")
+            if not isinstance(answer.get("q"), str) or not isinstance(answer.get("a"), str):
+                raise ValueError(f"Answer in {slug!r} must have string 'q' and 'a'")
+            words = answer.get("words")
+            if not isinstance(words, list) or not all(isinstance(w, str) and w == w.lower() for w in words):
+                raise ValueError(f"Answer words in {slug!r} must be lowercase strings")
+        if shelf == "made":
+            if not isinstance(item.get("result"), str):
+                raise ValueError(f"Made project {slug!r} must have string 'result'")
+            if not isinstance(item.get("finished"), bool):
+                raise ValueError(f"Made project {slug!r} must have boolean 'finished'")
+        elif shelf == "field-notes":
+            scenes = item.get("scenes")
+            if not isinstance(scenes, list) or len(scenes) != 3 or not all(isinstance(s, str) for s in scenes):
+                raise ValueError(f"Field note {slug!r} must have exactly 3 scene captions")
+        if shelf != "hidden":
+            visible.append(item)
+    return visible
 
 
 def catalog() -> list[dict]:
@@ -73,14 +197,99 @@ def vcard(site: dict, resume: dict) -> str:
     ])
 
 
+def _load_art(name: str) -> str:
+    path = CONTENT / "art" / f"{name}.svg"
+    return check_art(path.read_text(encoding="utf-8"))
+
+
+def _source_link(url: str) -> str:
+    if not url:
+        return ""
+    return f'<a class="source" href="{e(url)}" target="_blank" rel="noopener">Source on GitHub ↗</a>'
+
+
+def _answers_html(answers: list[dict]) -> tuple[str, str]:
+    buttons = "".join(f'<button type="button">{e(a["q"])}</button>' for a in answers)
+    defs = "".join(f'<dt>{e(a["q"])}</dt><dd>{e(a["a"])}</dd>' for a in answers)
+    return buttons, f'<dl class="answers">{defs}</dl>'
+
+
+def render_puzzle(projects: list[dict]) -> tuple[str, str]:
+    shelf = []
+    entries = []
+    for i, item in enumerate(projects):
+        art = _load_art(item["slug"])
+        pressed = "true" if i == 0 else "false"
+        shelf.append(
+            f'<button type="button" aria-pressed="{pressed}">'
+            f'<svg viewBox="0 0 160 90" aria-hidden="true">{art}</svg>'
+            f'<span>{e(item["title"])}</span></button>'
+        )
+        count = 9 if item["finished"] else 7
+        pieces = "".join('<div class="piece"></div>' for _ in range(count))
+        result = item["result"] if item["finished"] else "Shipping soon"
+        _, dl = _answers_html(item["answers"])
+        answers_attr = e(json.dumps(item["answers"], ensure_ascii=False))
+        finished = "true" if item["finished"] else "false"
+        entries.append(
+            f'<article class="entry" data-slug="{e(item["slug"])}" data-finished="{finished}" '
+            f'data-say="{e(item["say"])}" data-answers="{answers_attr}">'
+            f'<div class="entry-head"><h2>{e(item["title"])}</h2>{_source_link(item["source"])}</div>'
+            f'<div class="board" data-state="solved" data-pieces="{count}">'
+            f'<svg viewBox="0 0 160 90" aria-hidden="true">{art}</svg>'
+            f'<div class="pieces" aria-hidden="true">{pieces}</div></div>'
+            f'<div class="board-bar"><p class="result">{e(result)}</p></div>'
+            f'<p class="say" aria-live="polite">{e(item["say"])}</p>'
+            f'{dl}'
+            f'</article>'
+        )
+    return "".join(shelf), "".join(entries)
+
+
+def render_camcorder(projects: list[dict]) -> tuple[str, str]:
+    shelf = []
+    entries = []
+    for i, item in enumerate(projects):
+        arts = [_load_art(f'{item["slug"]}-{n}') for n in (1, 2, 3)]
+        pressed = "true" if i == 0 else "false"
+        shelf.append(
+            f'<button type="button" aria-pressed="{pressed}">'
+            f'<svg viewBox="0 0 160 90" aria-hidden="true">{arts[0]}</svg>'
+            f'<span>{e(item["title"])}</span></button>'
+        )
+        scenes = "".join(
+            f'<figure class="scene">'
+            f'<svg viewBox="0 0 160 90" aria-hidden="true">{arts[idx]}</svg>'
+            f'<figcaption>{e(caption)}</figcaption></figure>'
+            for idx, caption in enumerate(item["scenes"])
+        )
+        _, dl = _answers_html(item["answers"])
+        answers_attr = e(json.dumps(item["answers"], ensure_ascii=False))
+        entries.append(
+            f'<article class="entry" data-slug="{e(item["slug"])}" '
+            f'data-say="{e(item["say"])}" data-answers="{answers_attr}">'
+            f'<div class="entry-head"><h2>{e(item["title"])}</h2>{_source_link(item["source"])}</div>'
+            f'<div class="scenes">{scenes}</div>'
+            f'<p class="say" aria-live="polite">{e(item["say"])}</p>'
+            f'{dl}'
+            f'</article>'
+        )
+    return "".join(shelf), "".join(entries)
+
+
 # ---------------------------------------------------------------- pages
 
 
-def render(site: dict, songs: list[dict], resume: dict, prefix: str, current: str = "") -> str:
+def render(site: dict, songs: list[dict], resume: dict, projects: list[dict], prefix: str, current: str = "") -> str:
     """The room, with the item at `current` already open."""
     home = f'{site["name"]}, {site["role"]}'
-    titles = {"songbook": f'Songbook | {site["name"]}', "contact": f'Contact | {site["name"]}',
-              "about": f'About | {site["name"]}'}
+    titles = {
+        "songbook": f'Songbook | {site["name"]}',
+        "contact": f'Contact | {site["name"]}',
+        "about": f'About | {site["name"]}',
+        "work": f'Things I\u2019ve made | {site["name"]}',
+        "field-notes": f'Field notes | {site["name"]}',
+    }
     title = titles.get(current, home)
     description = site["description"]
 
@@ -94,9 +303,17 @@ def render(site: dict, songs: list[dict], resume: dict, prefix: str, current: st
         f'<li><a href="https://www.youtube.com/watch?v={e(s["youtubeId"])}">{e(s["title"])}</a> {e(s["artist"])}</li>'
         for s in songs
     ))
+    made = [p for p in projects if p["shelf"] == "made"]
+    notes = [p for p in projects if p["shelf"] == "field-notes"]
+    puzzle_shelf, puzzle_entries = render_puzzle(made)
+    cam_shelf, cam_entries = render_camcorder(notes)
+    puzzle = item("puzzle.html", "work").replace("{{shelf}}", puzzle_shelf).replace("{{entries}}", puzzle_entries)
+    camcorder = item("camcorder.html", "field-notes").replace("{{shelf}}", cam_shelf).replace("{{entries}}", cam_entries)
+
     room = (ROOT / "room.html").read_text(encoding="utf-8")
     room = room.replace("{{home}}", f'data-root="{{{{root}}}}" data-title="{e(home)}"')
     room = room.replace("{{songbook}}", radio).replace("{{letter}}", item("letter.html", "contact"))
+    room = room.replace("{{puzzle}}", puzzle).replace("{{camcorder}}", camcorder)
     # The receipt borrows Kanji and the cup as they are drawn on the desk.
     kanji = re.search(r'<svg[^>]*class="buddy"[^>]*>(.*?)</svg>', room, re.S).group(1)
     # He is awake and busy, so leave out the sparkles and the snoring.
@@ -159,14 +376,17 @@ def main() -> int:
         return 1
     site = json.loads((CONTENT / "site.json").read_text(encoding="utf-8"))
     resume = json.loads((CONTENT / "resume.json").read_text(encoding="utf-8"))
+    projects = check_projects(json.loads((CONTENT / "projects.json").read_text(encoding="utf-8")))
     songs = catalog()
     pages = {
-        "index.html": render(site, songs, resume, ""),
-        "songbook/index.html": render(site, songs, resume, "../", "songbook"),
-        "contact/index.html": render(site, songs, resume, "../", "contact"),
-        "about/index.html": render(site, songs, resume, "../", "about"),
+        "index.html": render(site, songs, resume, projects, ""),
+        "songbook/index.html": render(site, songs, resume, projects, "../", "songbook"),
+        "contact/index.html": render(site, songs, resume, projects, "../", "contact"),
+        "about/index.html": render(site, songs, resume, projects, "../", "about"),
+        "work/index.html": render(site, songs, resume, projects, "../", "work"),
+        "field-notes/index.html": render(site, songs, resume, projects, "../", "field-notes"),
         # Retired pages land on the desk.
-        "404.html": render(site, songs, resume, "/"),
+        "404.html": render(site, songs, resume, projects, "/"),
     }
 
     for name, html in pages.items():

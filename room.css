@@ -310,10 +310,15 @@
   --y: 23%;
   --depth: 7px;
 }
-.journal {
-  --w: min(16vw, 24svh);
-  --x: 16%;
+.camcorder-link {
+  --w: min(14vw, 22svh);
+  --x: 15%;
   --y: 6%;
+}
+.puzzle-link {
+  --w: min(14vw, 22svh);
+  --x: 37%;
+  --y: 5.5%;
 }
 .snapshots {
   --w: min(10vw, 16svh);
@@ -343,7 +348,8 @@
     bottom: 36%;
   }
   .tape { --w: min(23vw, 12svh); --x: 12.5%; --y: 24.5%; }
-  .journal { --w: min(29vw, 15svh); --x: 32%; --y: 15.5%; }
+  .camcorder-link { --w: min(26vw, 13svh); --x: 31%; --y: 15.5%; }
+  .puzzle-link { --w: min(28vw, 14svh); --x: 50%; --y: 5%; }
   .snapshots { --w: min(20vw, 11svh); --x: 58%; --y: 21%; }
   .cup { --w: min(16vw, 9svh); --x: 88%; --y: 25.5%; }
   .letter-link { --w: min(23vw, 13svh); --x: 82%; --y: 15.5%; }
@@ -421,7 +427,8 @@
 @media (min-aspect-ratio: 121/100) and (max-height: 540px) {
   .desk-clock { bottom: 24%; }
   .desk-clock span, .desk-clock .live { top: 100%; font-size: 9px; }
-  .journal { --x: 13%; --w: min(15vw, 21svh); }
+  .camcorder-link { --x: 13%; --w: min(13vw, 19svh); }
+  .puzzle-link { --x: 34%; --w: min(13vw, 19svh); }
   .snapshots { --y: 21%; }
   .letter-link { --x: 88%; --w: min(12vw, 18svh); }
 }
