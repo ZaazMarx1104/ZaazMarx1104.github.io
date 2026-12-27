@@ -23,6 +23,32 @@ def overlaps(a, b):
     return width > 0.5 and height > 0.5
 
 
+def keyboard_box(page):
+    # The keyboard is painted behind the links. Measure the two case colors
+    # in the canvas itself, including the dark side and bottom outlines.
+    return page.locator("canvas.scenery").evaluate("""canvas => {
+        const {width: w, height: h} = canvas;
+        const pixels = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+        let left = w, top = h, right = 0, bottom = 0;
+        for (let y = Math.floor(h * 0.75); y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const i = 4 * (y * w + x);
+                const rgb = pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2];
+                if (rgb !== 0xedb783 && rgb !== 0xa76650) continue;
+                left = Math.min(left, x - 1);
+                right = Math.max(right, x + 2);
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y + 4);
+            }
+        }
+        if (right <= left) throw Error("Keyboard case not found on desk");
+        const rect = canvas.getBoundingClientRect();
+        const sx = rect.width / w, sy = rect.height / h;
+        return {x: rect.x + left * sx, y: rect.y + top * sy,
+                width: (right - left) * sx, height: (bottom - top) * sy};
+    }""")
+
+
 def check_desk(browser, base, width, height):
     page = browser.new_page(
         viewport={"width": width, "height": height}, reduced_motion="reduce"
@@ -32,27 +58,23 @@ def check_desk(browser, base, width, height):
     expect(page.locator(WORK["link"])).to_be_visible()
     expect(page.locator(FIELD_NOTES["link"])).to_be_visible()
     assert_no_horizontal_scroll(page)
-    selectors = [WORK["link"], FIELD_NOTES["link"], ".tape", ".letter-link", ".cup"]
-    boxes = []
-    for selector in selectors:
-        locator = page.locator(selector)
-        for i in range(locator.count()):
-            el = locator.nth(i)
-            if el.is_visible():
-                box = el.bounding_box()
-                if box and box["width"] > 0 and box["height"] > 0:
-                    boxes.append((selector, box))
-    new_boxes = [(s, b) for s, b in boxes if s in (WORK["link"], FIELD_NOTES["link"])]
-    assert len(new_boxes) == 2, f"desk items not visible at {width}x{height}: {new_boxes}"
-    for i, (s1, b1) in enumerate(new_boxes):
-        for s2, b2 in boxes:
-            if (s1, b1) == (s2, b2):
+    page.evaluate("document.fonts.ready")
+    page.wait_for_function("document.querySelector('.desk-lamp').style.left !== ''")
+    links = [WORK["link"], FIELD_NOTES["link"]]
+    boxes = {"keyboard": [keyboard_box(page)]}
+    for selector in links + [".tape", ".letter-link", ".cup", ".snapshots", ".desk-clock"]:
+        item = page.locator(selector)
+        boxes[selector] = [item.bounding_box(), item.locator("span").bounding_box()]
+        assert all(boxes[selector]), f"Missing {selector} or label at {width}x{height}"
+    for link in links:
+        for other, bounds in boxes.items():
+            if link == other:
                 continue
-            assert not overlaps(b1, b2), (
-                f"{s1} overlaps {s2} at {width}x{height}: {b1} vs {b2}"
-            )
-        for s2, b2 in new_boxes[i + 1:]:
-            assert not overlaps(b1, b2), f"{s1} overlaps {s2} at {width}x{height}"
+            for a in boxes[link]:
+                for b in bounds:
+                    assert not overlaps(a, b), (
+                        f"{link} overlaps {other} at {width}x{height}: {a} vs {b}"
+                    )
     page.close()
 
 

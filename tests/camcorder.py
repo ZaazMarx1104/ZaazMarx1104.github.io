@@ -71,6 +71,7 @@ def check_timeline(browser, base):
     page.clock.run_for(200)
     expect(count(dialog)).to_have_text("2/3")
     expect(say(dialog)).to_have_text(first["scenes"][1])
+    expect(dialog.get_by_text(first["say"], exact=True)).to_be_visible()
     page.clock.run_for(6800)
     expect(count(dialog)).to_have_text("2/3")
     page.clock.run_for(200)

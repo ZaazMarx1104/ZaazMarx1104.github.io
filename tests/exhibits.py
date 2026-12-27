@@ -145,6 +145,8 @@ def check_shelf(browser, base, cfg):
         expect(entry.locator("h2")).to_have_text(item["title"])
         expected = item["say"] if cfg is WORK else item["scenes"][0]
         expect(entry.locator(".say")).to_contain_text(expected)
+        if cfg is FIELD_NOTES:
+            expect(entry.get_by_text(item["say"], exact=True)).to_be_visible()
         assert_source(entry, item)
 
     assert_chosen(0)
