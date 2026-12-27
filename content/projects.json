@@ -173,21 +173,20 @@
           "words": [
             "close",
             "xgboost",
-            "better",
             "compare",
             "won"
           ]
         },
         {
-          "q": "What was tricky?",
-          "a": "The first try started memorizing its data. Stopping the training early fixed that and gave a better score.",
+          "q": "How did he improve it?",
+          "a": "He stopped the LSTM’s training earlier. That took it from explaining 89% of the variation to 97%.",
           "words": [
+            "improve",
+            "improved",
+            "better",
             "tricky",
             "hard",
-            "difficult",
-            "problem",
-            "overfitting",
-            "memorize"
+            "training"
           ]
         },
         {
@@ -301,7 +300,7 @@
         },
         {
           "q": "Can we trust the labels?",
-          "a": "Treat them as clues. Nobody checked the AI’s labels by hand, and Aetazaz says so in his write-up.",
+          "a": "They’re an AI model’s reading of each review, so treat them as good clues, not proof.",
           "words": [
             "trust",
             "labels",
@@ -333,7 +332,7 @@
       "slug": "customer-churn",
       "shelf": "made",
       "title": "Customer churn",
-      "say": "Why do customers leave? Aetazaz studied 7,043 phone company customers, and the ones who left were paying more. His best model spotted about half of them.",
+      "say": "Why do customers leave? Aetazaz studied 7,043 phone company customers, and the ones who left were paying more. Nearly 9 in 10 of them paid month to month.",
       "result": "Leavers paid $74 a month, stayers $61",
       "finished": true,
       "answers": [
@@ -349,14 +348,13 @@
           ]
         },
         {
-          "q": "How good is the model?",
-          "a": "It was right about 79% of the time overall, but it caught only about half of the people who left.",
+          "q": "How did he study it?",
+          "a": "He compared the people who left with the people who stayed, then trained two kinds of models to spot who might leave.",
           "words": [
-            "good",
-            "accurate",
-            "accuracy",
+            "study",
+            "studied",
             "model",
-            "right"
+            "models"
           ]
         },
         {
@@ -476,8 +474,8 @@
       "say": "Why does crime happen where it does? This tape joins crime records with neighborhood data to look for clues.",
       "scenes": [
         "Some police use past data to guess where crime will happen. But why do some areas have more of it, and is guessing fair?",
-        "Aetazaz joined a year of Chicago crime records with jobs, income, age and housing data for 77 areas. He also trained a model to predict crime.",
-        "Crime rose most closely with unemployment, then low income. The prediction model struggled: it leaned on the time of day and memorized its data."
+        "Aetazaz joined a year of Chicago crime records with jobs, income, age and housing data for 77 areas. He also reviewed research on how police use predictions.",
+        "Crime rose most closely with unemployment, then low income. Old police data can also carry bias, so predictions need regular checks."
       ],
       "answers": [
         {
