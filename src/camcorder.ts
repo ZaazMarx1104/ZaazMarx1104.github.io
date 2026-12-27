@@ -12,6 +12,8 @@ export function mountCamcorder(room: HTMLElement) {
   const nextBtn = dialog.querySelector<HTMLButtonElement>(".scene-next");
   const toggleBtn = dialog.querySelector<HTMLButtonElement>(".scene-toggle");
   const countEl = dialog.querySelector<HTMLElement>(".scene-count");
+  const stateEl = dialog.querySelector<HTMLElement>(".tape-state");
+  const timeEl = dialog.querySelector<HTMLElement>(".tape-time");
 
   // Without scripts .say contains the introduction. Keep it by the title
   // when playback takes over the live region for captions and answers.
@@ -36,7 +38,9 @@ export function mountCamcorder(room: HTMLElement) {
   }
 
   function updateToggle() {
-    if (toggleBtn) toggleBtn.textContent = playing ? "Pause" : "Play";
+    toggleBtn?.setAttribute("aria-label", playing ? "Pause" : "Play");
+    if (stateEl) stateEl.textContent = playing ? "▶ PLAY" : "❚❚ PAUSE";
+    dialog!.toggleAttribute("data-playing", playing);
   }
 
   function showScene(entry: HTMLElement, next: number, updateSay = true) {
@@ -44,6 +48,7 @@ export function mountCamcorder(room: HTMLElement) {
     const scenes = [...entry.querySelectorAll<HTMLElement>(".scene")];
     scenes.forEach((scene, i) => { scene.hidden = i !== sceneIndex; });
     if (countEl) countEl.textContent = `${sceneIndex + 1}/${SCENE_COUNT}`;
+    if (timeEl) timeEl.textContent = `00:${String(sceneIndex * SCENE_MS / 1000).padStart(2, "0")}`;
     if (prevBtn) prevBtn.disabled = sceneIndex === 0;
     if (nextBtn) nextBtn.disabled = sceneIndex === SCENE_COUNT - 1;
     if (updateSay) {

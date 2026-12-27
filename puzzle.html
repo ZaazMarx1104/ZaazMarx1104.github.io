@@ -1,23 +1,38 @@
 <dialog id="puzzle" class="exhibit" {{attrs}} aria-label="Things I’ve made">
   <div class="exhibit-case">
-    <header class="exhibit-head">
-      <a class="desk-return" href="{{root}}" autofocus>← Desk</a>
-      <strong>Things I’ve made</strong>
-      <span>AS • WORK</span>
-    </header>
+    <a class="desk-return" href="{{root}}" autofocus>← Desk</a>
+    <!-- Every board shares these nine jigsaw shapes. -->
+    <svg class="cuts" width="0" height="0" aria-hidden="true"><defs>
+      <path id="piece-0" d="M0 0H54V10h4v-3h5v16h-5v-3h-4V30H32v4h3v5h-16v-5h3v-4H0V0z"/><clipPath id="cut-0"><use href="#piece-0"/></clipPath>
+      <path id="piece-1" d="M54 0H107V10h-4v-3h-5v16h5v-3h4V30H85v-4h3v-5h-16v5h3v4H54V20h4v3h5v-16h-5v3h-4V0z"/><clipPath id="cut-1"><use href="#piece-1"/></clipPath>
+      <path id="piece-2" d="M107 0H160V30H138v4h3v5h-16v-5h3v-4H107V20h-4v3h-5v-16h5v3h4V0z"/><clipPath id="cut-2"><use href="#piece-2"/></clipPath>
+      <path id="piece-3" d="M0 30H22v4h-3v5h16v-5h-3v-4H54V40h-4v-3h-5v16h5v-3h4V60H32v-4h3v-5h-16v5h3v4H0V30z"/><clipPath id="cut-3"><use href="#piece-3"/></clipPath>
+      <path id="piece-4" d="M54 30H75v-4h-3v-5h16v5h-3v4H107V40h4v-3h5v16h-5v-3h-4V60H85v4h3v5h-16v-5h3v-4H54V50h-4v3h-5v-16h5v3h4V30z"/><clipPath id="cut-4"><use href="#piece-4"/></clipPath>
+      <path id="piece-5" d="M107 30H128v4h-3v5h16v-5h-3v-4H160V60H138v-4h3v-5h-16v5h3v4H107V50h4v3h5v-16h-5v3h-4V30z"/><clipPath id="cut-5"><use href="#piece-5"/></clipPath>
+      <path id="piece-6" d="M0 60H22v-4h-3v-5h16v5h-3v4H54V70h4v-3h5v16h-5v-3h-4V90H0V60z"/><clipPath id="cut-6"><use href="#piece-6"/></clipPath>
+      <path id="piece-7" d="M54 60H75v4h-3v5h16v-5h-3v-4H107V70h-4v-3h-5v16h5v-3h4V90H54V80h4v3h5v-16h-5v3h-4V60z"/><clipPath id="cut-7"><use href="#piece-7"/></clipPath>
+      <path id="piece-8" d="M107 60H128v-4h-3v-5h16v5h-3v4H160V90H107V80h-4v3h-5v-16h5v3h4V60z"/><clipPath id="cut-8"><use href="#piece-8"/></clipPath>
+    </defs></svg>
     <div class="exhibit-body">
-      <div class="exhibit-shelf">
+      <div class="exhibit-set">
+        <svg class="tray" viewBox="-14 -12 188 114" aria-hidden="true">
+          <path fill="#1c1322" d="M-14 -10h188v110h-188zM-12 -12h184v114h-184z"/>
+          <path fill="#b96943" d="M-12 -10h184v110h-184z"/>
+          <path fill="#e09a6a" d="M-12 -10h184v2h-184z"/>
+          <path fill="#8a4f3c" d="M-12 96h184v4h-184z"/>
+          <path fill="#a45c44" d="M-8 -5h30v1h-30zM60 -7h50v1h-50zM130 -4h36v1h-36zM-6 94h44v1h-44zM80 93h60v1h-60z"/>
+          <path fill="#1c1322" d="M-2 -2h164v94h-164z"/>
+        </svg>
+        <button type="button" class="solve-again" aria-label="Solve again">↻ Again</button>
         <div class="shelf-row" role="group" aria-label="All projects">{{shelf}}</div>
       </div>
-      <div class="exhibit-stage">
+      <div class="exhibit-talk">
         <div class="exhibit-entries">{{entries}}</div>
-        <div class="exhibit-controls">
-          <button type="button" class="solve-again">Solve again</button>
-          <div class="questions"></div>
-        </div>
+        {{kanji}}
+        <div class="questions"></div>
         <form class="ask-item" autocomplete="off">
           <input type="text" maxlength="240" placeholder="Ask Kanji…" aria-label="Ask Kanji" enterkeyhint="send">
-          <button type="submit">Send question</button>
+          <button type="submit" aria-label="Send question">→</button>
         </form>
       </div>
     </div>
