@@ -72,7 +72,9 @@ research. Each is 160 by 90.
 - `check_art(text: str) -> str` returns the SVG’s inner markup. It parses the
   file as XML and allows only `svg`, `g` and `path` elements and the attributes
   `viewBox`, `d`, `fill`, `class` and `transform`. `viewBox` must be
-  `0 0 160 90`. `fill` must be a hex color. `class` must be `bob` or `glow`.
+  `0 0 160 90`. `fill` must be a hex color of 3, 6 or 8 digits (8 includes
+  opacity). `class` must be `bob` or `glow`. The standard SVG `xmlns` is
+  optional, so files work with or without it.
 - `check_projects(data: dict) -> list[dict]` applies the table above and
   returns the projects that aren’t `hidden`.
 
