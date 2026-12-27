@@ -198,7 +198,7 @@ For the content pull request. Facts come from each repo’s own files or
 | Chip yield | Error down from 1.76 to 1.51 | Making chips is fussy work. Aetazaz used temperature, pressure and three other readings to predict how many work. A random forest beat linear regression. |
 | Shopping funnel | 70% leave before the cart, 70% more before checkout | Out of 10,000 visitors, only 225 bought something! Aetazaz traced where the rest left. Reaching the cart and reaching the checkout each lost 70% of the people left. |
 | Customer reviews | 2 complaints behind 78% of bad reviews | Aetazaz sorted 3,090 reviews to find out what upset people. Most were happy! But of the 218 bad ones, 78% were about just two things: savings and slow support. |
-| Customer churn | Leavers paid $74 a month, stayers $61 | Why do customers leave? Aetazaz studied 7,043 phone company customers, and the ones who left were paying more. His best model spotted about half of them. |
+| Customer churn | Leavers paid $74 a month, stayers $61 | Why do customers leave? Aetazaz studied 7,043 phone company customers, and the ones who left were paying more. Nearly 9 in 10 of them paid month to month. |
 | Barber agent | Shipping soon | This one isn’t finished yet, so two pieces are still missing. Come back soon! |
 | WhatsApp planner | Shipping soon | This one isn’t finished yet, so two pieces are still missing. Come back soon! |
 
@@ -207,7 +207,7 @@ For the content pull request. Facts come from each repo’s own files or
 | Tape | 1. The question | 2. How it was studied | 3. What came out |
 |---|---|---|---|
 | The iPhone that never was | In 1993, Apple launched the Newton, a computer for your pocket that read handwriting. Why did it flop? | Aetazaz traced it from the first idea in 1986 to the end in 1998, looking at the technology, the market and the arguments inside Apple. | Apple announced it before it worked. But it wasn’t a waste! The ARM chips it helped start went on to power the iPhone. |
-| What’s behind crime? | Some police use past data to guess where crime will happen. But why do some areas have more of it, and is guessing fair? | Aetazaz joined a year of Chicago crime records with jobs, income, age and housing data for 77 areas. He also trained a model to predict crime. | Crime rose most closely with unemployment, then low income. The prediction model struggled: it leaned on the time of day and memorized its data. |
+| What’s behind crime? | Some police use past data to guess where crime will happen. But why do some areas have more of it, and is guessing fair? | Aetazaz joined a year of Chicago crime records with jobs, income, age and housing data for 77 areas. He also reviewed research on how police use predictions. | Crime rose most closely with unemployment, then low income. Old police data can also carry bias, so predictions need regular checks. |
 | Which electric car is best? | There were 42 electric cars to choose from. How do you pick one fairly? | Aetazaz scored each on ten things, like price, range and power, using a method called TOPSIS. It ranks cars by how close they get to a perfect one. | With everything weighted equally, a Porsche Taycan 4S came first. It won again for long-distance drivers, though some cars behind it swapped places. |
 
 ### Held back until Aetazaz confirms
