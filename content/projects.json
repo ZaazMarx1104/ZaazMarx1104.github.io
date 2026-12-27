@@ -472,22 +472,65 @@
     {
       "slug": "crime-prediction",
       "shelf": "field-notes",
-      "title": "Can you predict crime?",
-      "say": "Can a computer guess where crime will happen? This tape is about what went wrong when Aetazaz tried it.",
+      "title": "What’s behind crime?",
+      "say": "Why does crime happen where it does? This tape joins crime records with neighborhood data to look for clues.",
       "scenes": [
-        "Some police use past data to guess where crime will happen next. Does that work, and is it fair?",
-        "Aetazaz trained a model on Chicago’s crime records, then checked it for mistakes and privacy problems.",
-        "It leaned too much on the time of day and memorized its data. Old data can carry old bias too, so he concluded it needs regular checks and the community’s input."
+        "Some police use past data to guess where crime will happen next. But why do some neighborhoods have more of it, and is guessing fair?",
+        "Aetazaz combined a year of Chicago crime records with data on jobs, income, age and housing in all 77 community areas. He also trained a model to predict where crimes happen.",
+        "Crime was most closely linked to unemployment, then to poverty. The prediction model struggled: it leaned too much on the time of day and memorized its data."
       ],
       "answers": [
         {
-          "q": "Why is it unfair?",
-          "a": "If police watched one neighborhood more in the past, the records show more crime there. A model can learn that and send them back again.",
+          "q": "What data did he combine?",
+          "a": "About 258,000 crime records from 2019, a detailed snapshot of each Chicago community area, and census survey data.",
           "words": [
-            "unfair",
+            "data",
+            "combine",
+            "combined",
+            "sources",
+            "source",
+            "records",
+            "census"
+          ]
+        },
+        {
+          "q": "Which factors mattered most?",
+          "a": "Unemployment lined up with about 59% of the differences between areas, and low income with about 54%. Age, home prices and education had weaker links.",
+          "words": [
+            "factors",
+            "factor",
+            "mattered",
+            "unemployment",
+            "poverty",
+            "income",
+            "jobs",
+            "education",
+            "housing",
+            "age"
+          ]
+        },
+        {
+          "q": "Do they cause crime?",
+          "a": "This can’t prove that. It shows they rise together. Unemployment and poverty also overlap a lot, so it’s hard to tell them apart.",
+          "words": [
+            "cause",
+            "causes",
+            "prove",
+            "why"
+          ]
+        },
+        {
+          "q": "Is predicting crime fair?",
+          "a": "It can go wrong. If police watched one area more in the past, a model can send them back there. Aetazaz suggests regular checks and asking the community.",
+          "words": [
             "fair",
+            "unfair",
             "bias",
-            "biased"
+            "biased",
+            "predicting",
+            "predict",
+            "community",
+            "police"
           ]
         },
         {
@@ -497,18 +540,8 @@
             "privacy",
             "private",
             "memorized",
-            "memorize"
-          ]
-        },
-        {
-          "q": "What should change?",
-          "a": "Check these systems often, ask the people they affect, and put social services to work too.",
-          "words": [
-            "change",
-            "fix",
-            "better",
-            "should",
-            "community"
+            "memorize",
+            "model"
           ]
         }
       ],
