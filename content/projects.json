@@ -1,73 +1,585 @@
 {
-  "sections": [
-    { "id": "shipping-soon", "title": "Shipping soon", "intro": "Products in their last stretch before launch." },
-    { "id": "engineering-depth", "title": "Engineering depth", "intro": "Infrastructure work, where the interesting part is under the hood." }
-  ],
   "projects": [
     {
+      "slug": "oracle",
+      "shelf": "made",
+      "title": "Oracle",
+      "say": "Pricing one item used to take 20 minutes. So Aetazaz built Oracle, an AI pricing engine, with Python, Databricks and Google Lens. Now it takes less than a minute!",
+      "result": "20 minutes → under 1",
+      "finished": true,
+      "answers": [
+        {
+          "q": "What is it built with?",
+          "a": "Python, Databricks and Google Lens.",
+          "words": [
+            "built",
+            "made",
+            "tools",
+            "tech",
+            "stack",
+            "python",
+            "databricks",
+            "lens"
+          ]
+        },
+        {
+          "q": "Where is it used?",
+          "a": "At WRTH in San Francisco, where Aetazaz is the founding product manager.",
+          "words": [
+            "where",
+            "used",
+            "uses",
+            "wrth",
+            "company",
+            "work"
+          ]
+        },
+        {
+          "q": "How much time does it save?",
+          "a": "About 19 minutes on every item. That adds up fast when you have a lot of things to price!",
+          "words": [
+            "time",
+            "save",
+            "saves",
+            "faster",
+            "fast",
+            "minutes",
+            "long"
+          ]
+        }
+      ],
+      "source": ""
+    },
+    {
+      "slug": "dj-auto",
+      "shelf": "made",
+      "title": "DJ-Auto",
+      "say": "Type “4-bar jazzy chords in C minor” and DJ-Auto writes the notes for Ableton Live. It was Aetazaz’s master’s degree project. It’s still an early version, but the notes land right on the beat!",
+      "result": "Words in, MIDI out",
+      "finished": true,
+      "answers": [
+        {
+          "q": "How does it work?",
+          "a": "You type what you want inside Ableton. An AI model turns it into a list of notes, and DJ-Auto drops them into your clip.",
+          "words": [
+            "work",
+            "works",
+            "ai",
+            "model"
+          ]
+        },
+        {
+          "q": "Does it make sound?",
+          "a": "Not by itself. It writes MIDI, which is a list of notes. You pick the instrument that plays them.",
+          "words": [
+            "sound",
+            "audio",
+            "midi",
+            "instrument",
+            "play"
+          ]
+        },
+        {
+          "q": "What is it built with?",
+          "a": "Python and FastAPI do the thinking. A small Max for Live device connects them to Ableton.",
+          "words": [
+            "built",
+            "made",
+            "tools",
+            "tech",
+            "stack",
+            "python",
+            "fastapi",
+            "max"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/DJ-Auto"
+    },
+    {
+      "slug": "model-intel-tracker",
+      "shelf": "made",
+      "title": "Model Intel Tracker",
+      "say": "New AI models show up all the time, and it’s hard to tell which are official. This tracker collects them from Hugging Face and marks the ones that really come from their makers.",
+      "result": "6 AI model families in one place",
+      "finished": true,
+      "answers": [
+        {
+          "q": "How does it know what’s official?",
+          "a": "It checks who published the model against a short list of the real makers. A famous name in the title isn’t enough!",
+          "words": [
+            "official",
+            "real",
+            "fake",
+            "know",
+            "check",
+            "publisher"
+          ]
+        },
+        {
+          "q": "Which models does it follow?",
+          "a": "Nemotron, Llama, Qwen, DeepSeek, Gemma and Mistral.",
+          "words": [
+            "which",
+            "models",
+            "families",
+            "follow",
+            "track",
+            "nemotron",
+            "llama",
+            "qwen",
+            "deepseek",
+            "gemma",
+            "mistral"
+          ]
+        },
+        {
+          "q": "What is it built with?",
+          "a": "Python, with SQLite to remember the models and Streamlit for the dashboard.",
+          "words": [
+            "built",
+            "made",
+            "tools",
+            "tech",
+            "stack",
+            "python",
+            "sqlite",
+            "streamlit"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/Model-Intel-Tracker"
+    },
+    {
+      "slug": "battery-life",
+      "shelf": "made",
+      "title": "Battery life",
+      "say": "How long does a battery have left? Aetazaz and two classmates trained two models on its discharge cycles. The LSTM beat XGBoost, and explained about 97% of the variation.",
+      "result": "97% of the variation explained",
+      "finished": true,
+      "answers": [
+        {
+          "q": "What is an LSTM?",
+          "a": "It’s a model that remembers what came before. That helps here, because a battery wears out a little with every cycle.",
+          "words": [
+            "lstm",
+            "model",
+            "remember"
+          ]
+        },
+        {
+          "q": "Was it close?",
+          "a": "Very! The LSTM explained about 97% and XGBoost about 96%.",
+          "words": [
+            "close",
+            "xgboost",
+            "compare",
+            "won"
+          ]
+        },
+        {
+          "q": "How did he improve it?",
+          "a": "He stopped the LSTM’s training earlier. That took it from explaining 89% of the variation to 97%.",
+          "words": [
+            "improve",
+            "improved",
+            "better",
+            "tricky",
+            "hard",
+            "training"
+          ]
+        },
+        {
+          "q": "Who worked on it?",
+          "a": "Aetazaz, with help from his classmates Elaheh Kalantar and Emirhan Tekin.",
+          "words": [
+            "who",
+            "classmates",
+            "team",
+            "alone"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/RUL-Prediction-with-LSTM-XGB"
+    },
+    {
+      "slug": "chip-yield",
+      "shelf": "made",
+      "title": "Chip yield",
+      "say": "Making chips is fussy work. Aetazaz used temperature, pressure and three other readings to predict how many work. A random forest beat linear regression.",
+      "result": "Error down from 1.76 to 1.51",
+      "finished": true,
+      "answers": [
+        {
+          "q": "What’s chip yield?",
+          "a": "It’s the share of chips that come out working. More good chips means less waste!",
+          "words": [
+            "yield",
+            "mean",
+            "chips"
+          ]
+        },
+        {
+          "q": "What’s a random forest?",
+          "a": "Lots of small decision trees that each make a guess. The forest takes the average.",
+          "words": [
+            "random",
+            "forest",
+            "trees",
+            "tree"
+          ]
+        },
+        {
+          "q": "What data did he use?",
+          "a": "2,000 rows with temperature, pressure, humidity, process time and defect rate.",
+          "words": [
+            "data",
+            "dataset",
+            "readings",
+            "rows",
+            "temperature",
+            "pressure",
+            "humidity"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/Yield_Prediction"
+    },
+    {
+      "slug": "shopping-funnel",
+      "shelf": "made",
+      "title": "Shopping funnel",
+      "say": "Out of 10,000 visitors, only 225 bought something! Aetazaz traced where the rest left. Reaching the cart and reaching the checkout each lost 70% of the people left.",
+      "result": "70% leave before the cart, 70% more before checkout",
+      "finished": true,
+      "answers": [
+        {
+          "q": "What is a funnel?",
+          "a": "It’s the path from visiting a shop to buying something. People leave at each step, so it gets narrower.",
+          "words": [
+            "funnel",
+            "mean",
+            "path"
+          ]
+        },
+        {
+          "q": "What would he try first?",
+          "a": "Clearer prices and reviews on the product page, then a shorter checkout. He’d test each one to see if it helps.",
+          "words": [
+            "try",
+            "fix",
+            "improve",
+            "change",
+            "recommend",
+            "next",
+            "test"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/User-Funnel-Analysis"
+    },
+    {
+      "slug": "customer-reviews",
+      "shelf": "made",
+      "title": "Customer reviews",
+      "say": "Aetazaz sorted 3,090 reviews to find out what upset people. Most were happy! But of the 218 bad ones, 78% were about just two things: savings and slow support.",
+      "result": "2 complaints behind 78% of bad reviews",
+      "finished": true,
+      "answers": [
+        {
+          "q": "How were they sorted?",
+          "a": "An AI model read each bad review and picked one of five complaint types.",
+          "words": [
+            "sorted",
+            "sort",
+            "ai",
+            "model",
+            "work",
+            "works"
+          ]
+        },
+        {
+          "q": "Can we trust the labels?",
+          "a": "They’re an AI model’s reading of each review, so treat them as good clues, not proof.",
+          "words": [
+            "trust",
+            "labels",
+            "accurate",
+            "right",
+            "correct",
+            "wrong",
+            "sure"
+          ]
+        },
+        {
+          "q": "What else upset people?",
+          "a": "Surprise renewals, bills that didn’t match the quote, and one kind of fee.",
+          "words": [
+            "else",
+            "other",
+            "upset",
+            "complaints",
+            "renewal",
+            "renewals",
+            "fee",
+            "fees"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/sentiment-analysis"
+    },
+    {
+      "slug": "customer-churn",
+      "shelf": "made",
+      "title": "Customer churn",
+      "say": "Why do customers leave? Aetazaz studied 7,043 phone company customers, and the ones who left were paying more. Nearly 9 in 10 of them paid month to month.",
+      "result": "Leavers paid $74 a month, stayers $61",
+      "finished": true,
+      "answers": [
+        {
+          "q": "Who leaves the most?",
+          "a": "People who pay month to month. They were 1,655 of the 1,869 customers who left.",
+          "words": [
+            "who",
+            "most",
+            "contract",
+            "month",
+            "monthly"
+          ]
+        },
+        {
+          "q": "How did he study it?",
+          "a": "He compared the people who left with the people who stayed, then trained two kinds of models to spot who might leave.",
+          "words": [
+            "study",
+            "studied",
+            "model",
+            "models"
+          ]
+        },
+        {
+          "q": "What data did he use?",
+          "a": "A public set of phone company customers from Kaggle.",
+          "words": [
+            "data",
+            "dataset",
+            "kaggle"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/Churn-Rate-Prediction-Kaggle"
+    },
+    {
       "slug": "barber-agent",
-      "section": "shipping-soon",
-      "status": "Shipping soon",
+      "shelf": "made",
       "title": "Barber agent",
-      "summary": "TODO: one line on what the barber agent does.",
-      "role": "TODO: e.g. Solo builder",
-      "timeline": "TODO: e.g. Oct 2026 – now",
-      "problem": "TODO: the problem, in the customer's words.",
-      "audience": "TODO: who it's for (e.g. independent barbershops and their clients).",
-      "demo": "",
-      "demo_alt": "",
-      "demo_poster": "",
-      "architecture": ["Client channel", "Agent", "Booking calendar", "Data store"],
-      "stack": ["TODO", "Python"],
-      "live_url": "",
-      "repo_url": "",
-      "install": "",
-      "learned": ["TODO: what building this taught you."]
+      "say": "This one isn’t finished yet, so two pieces are still missing. Come back soon!",
+      "result": "Shipping soon",
+      "finished": false,
+      "answers": [
+        {
+          "q": "When will it be ready?",
+          "a": "Aetazaz hasn’t told me the date yet. When the last two pieces show up, you’ll know!",
+          "words": [
+            "when",
+            "date",
+            "ready",
+            "finished",
+            "launch",
+            "release",
+            "soon",
+            "missing"
+          ]
+        }
+      ],
+      "source": ""
     },
     {
       "slug": "whatsapp-planner",
-      "section": "shipping-soon",
-      "status": "Shipping soon",
+      "shelf": "made",
       "title": "WhatsApp planner",
-      "summary": "TODO: one line on what the WhatsApp planner does.",
-      "role": "TODO",
-      "timeline": "TODO",
-      "problem": "TODO: the problem, in the user's words.",
-      "audience": "TODO: who it's for.",
-      "demo": "",
-      "demo_alt": "",
-      "demo_poster": "",
-      "architecture": ["WhatsApp", "Webhook", "Planner service", "Data store"],
-      "stack": ["TODO", "WhatsApp Business API"],
-      "live_url": "",
-      "repo_url": "",
-      "install": "",
-      "learned": ["TODO: what building this taught you."]
+      "say": "This one isn’t finished yet, so two pieces are still missing. Come back soon!",
+      "result": "Shipping soon",
+      "finished": false,
+      "answers": [
+        {
+          "q": "When will it be ready?",
+          "a": "Aetazaz hasn’t told me the date yet. When the last two pieces show up, you’ll know!",
+          "words": [
+            "when",
+            "date",
+            "ready",
+            "finished",
+            "launch",
+            "release",
+            "soon",
+            "missing"
+          ]
+        }
+      ],
+      "source": ""
     },
     {
-      "slug": "verify-service",
-      "section": "engineering-depth",
-      "status": "",
-      "title": "verify-service",
-      "summary": "TODO: one line on what verify-service verifies and why it matters.",
-      "role": "TODO",
-      "timeline": "TODO",
-      "problem": "TODO: the problem it solves.",
-      "audience": "TODO: who calls it (services, teams, end users).",
-      "demo": "",
-      "demo_alt": "",
-      "demo_poster": "",
-      "architecture": ["Caller", "API", "Verifier", "Store"],
-      "stack": ["TODO"],
-      "live_url": "",
-      "repo_url": "",
-      "install": "TODO: e.g. pip install verify-service",
-      "learned": ["TODO: what building this taught you."]
+      "slug": "newton-case-study",
+      "shelf": "field-notes",
+      "title": "The iPhone that never was",
+      "say": "Apple built a pocket computer long before the iPhone. This tape is about why it failed, and what it left behind.",
+      "scenes": [
+        "In 1993, Apple launched the Newton, a computer for your pocket that read handwriting. Why did it flop?",
+        "Aetazaz traced it from the first idea in 1986 to the end in 1998, looking at the technology, the market and the arguments inside Apple.",
+        "Apple announced it before it worked. But it wasn’t a waste! The ARM chips it helped start went on to power the iPhone."
+      ],
+      "answers": [
+        {
+          "q": "Why couldn’t it read handwriting?",
+          "a": "It matched your scribbles to a list of only 10,000 words. If your word wasn’t there, it picked another one!",
+          "words": [
+            "read",
+            "handwriting",
+            "writing",
+            "words"
+          ]
+        },
+        {
+          "q": "How much did it cost?",
+          "a": "About $700 in 1993. That’s over $1,500 today.",
+          "words": [
+            "cost",
+            "price",
+            "expensive",
+            "much",
+            "money"
+          ]
+        },
+        {
+          "q": "Could Apple have saved it?",
+          "a": "Aetazaz thinks so: start with a simpler version, test it with people, and wait to announce it until it works.",
+          "words": [
+            "saved",
+            "save",
+            "fix",
+            "better",
+            "lesson",
+            "lessons",
+            "learn"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/Newton-Case-Study"
+    },
+    {
+      "slug": "crime-prediction",
+      "shelf": "field-notes",
+      "title": "What’s behind crime?",
+      "say": "Why does crime happen where it does? This tape joins crime records with neighborhood data to look for clues.",
+      "scenes": [
+        "Some police use past data to guess where crime will happen. But why do some areas have more of it, and is guessing fair?",
+        "Aetazaz joined a year of Chicago crime records with jobs, income, age and housing data for 77 areas. He also reviewed research on how police use predictions.",
+        "Crime rose most closely with unemployment, then low income. Old police data can also carry bias, so predictions need regular checks."
+      ],
+      "answers": [
+        {
+          "q": "What data did he use?",
+          "a": "About 258,000 crime records from 2019, a snapshot of each Chicago community area, and census survey data.",
+          "words": [
+            "data",
+            "combine",
+            "combined",
+            "join",
+            "joined",
+            "sources",
+            "source",
+            "records",
+            "census"
+          ]
+        },
+        {
+          "q": "What mattered most?",
+          "a": "Unemployment lined up with about 59% of the differences between areas, and low income with 54%. Age, home prices and education had weaker links.",
+          "words": [
+            "factors",
+            "factor",
+            "mattered",
+            "unemployment",
+            "poverty",
+            "income",
+            "jobs",
+            "education",
+            "housing",
+            "age"
+          ]
+        },
+        {
+          "q": "Do they cause crime?",
+          "a": "This can’t prove that. It only shows they rise together. Unemployment and low income also overlap a lot.",
+          "words": [
+            "cause",
+            "causes",
+            "prove",
+            "why"
+          ]
+        },
+        {
+          "q": "Is predicting fair?",
+          "a": "Not always. If police watched one area more, a model can send them back there. Aetazaz suggests regular checks and asking the community.",
+          "words": [
+            "fair",
+            "unfair",
+            "bias",
+            "biased",
+            "predicting",
+            "predict",
+            "community",
+            "police"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/Crime-Prediction-Research"
+    },
+    {
+      "slug": "ev-topsis",
+      "shelf": "field-notes",
+      "title": "Which electric car is best?",
+      "say": "Everyone wants something different from a car. This tape is about finding a fair way to choose.",
+      "scenes": [
+        "There were 42 electric cars to choose from. How do you pick one fairly?",
+        "Aetazaz scored each on ten things, like price, range and power, using a method called TOPSIS. It ranks cars by how close they get to a perfect one.",
+        "With everything weighted equally, a Porsche Taycan 4S came first. It won again for long-distance drivers, though some cars behind it swapped places."
+      ],
+      "answers": [
+        {
+          "q": "What is TOPSIS?",
+          "a": "Imagine a perfect car and a terrible one. TOPSIS ranks the real cars by how near they are to perfect and how far from terrible.",
+          "words": [
+            "topsis",
+            "method",
+            "work",
+            "works"
+          ]
+        },
+        {
+          "q": "Which car came last?",
+          "a": "The Smart forfour EQ, both times.",
+          "words": [
+            "last",
+            "worst",
+            "smart"
+          ]
+        },
+        {
+          "q": "Does the winner fit everyone?",
+          "a": "No. Change what matters to you and the ranking can change too. That’s the point!",
+          "words": [
+            "winner",
+            "everyone",
+            "me",
+            "best",
+            "buy",
+            "should"
+          ]
+        }
+      ],
+      "source": "https://github.com/ZaazMarx1104/EV-TOPSIS"
     }
-  ],
-  "field_notes": {
-    "intro": "Writing on building, patents and research.",
-    "empty": "Nothing pinned up yet. The first notes are still being written.",
-    "items": []
-  }
+  ]
 }
